@@ -359,7 +359,10 @@ npx expo-doctor
 - **バージョン**: `app.json` の `expo.version`（現在 1.0.0）
 - **バンドルID**: `com.erukusu.subscminaoshi`
 - **Apple チーム**: `87DPLXXMQ4`（Hakobi・ふたりルールと同じ）
-- **EAS プロジェクト ID**: まだ（`eas init` で入る）
+- **EAS プロジェクト ID**: app.json の extra.eas.projectId（アカウントは erukusu。erukusx は別アカウント）
+- **GitHub**: https://github.com/wingfr/subsc-minaoshi（public、ブランチは master）
+- **料金表の URL（Pages）**: https://wingfr.github.io/subsc-minaoshi/prices.json（.env と EAS の development / preview / production に登録済み）
+- **gh が見つからないとき**: VS Code を開き直す。すぐ使うなら `& "C:\Program Files\GitHub CLI\gh.exe" ...`
 - **RevenueCat**: まだ。Entitlement `ukasu_premium`、Offering `default`
 - **保存**: スマホの中（AsyncStorage）だけ。ログイン・サーバーなし
 - **料金表**: `assets/prices.json`（同梱）＝ `docs/prices.json`（Pages）。ドルは消費税 10% を足して `usdJpy`（いまは 166）で円にする目安。レートが大きく動いたら `usdJpy` と `updatedAt` を直して push
