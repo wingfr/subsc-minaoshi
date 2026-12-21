@@ -39,6 +39,10 @@ for (const s of catalog.services) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const got = pricesIn(await res.text());
     if (got.length === 0) throw new Error('値段が見つからない（JavaScript で描くページかもしれない）');
+    // GitHub Actions のサーバーはアメリカにあるので、国で値段を変えるページ（Netflix など）は海外の値段を見せてくる。
+    // 円のサービスなのにドルしか取れなかったら、値段が変わったとは言わずに「手で確かめる」に回す
+    const yenService = s.plans.every((p) => p.prices.every((e) => e.currency !== 'USD'));
+    if (yenService && got.every((v) => v.startsWith('$'))) throw new Error('海外向けの値段が表示された（サーバーが日本の外にあるため）');
     next[s.id] = got;
     const before = prev[s.id];
     if (before && JSON.stringify(before) !== JSON.stringify(got)) {
