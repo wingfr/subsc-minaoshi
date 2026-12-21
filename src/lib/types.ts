@@ -1,6 +1,6 @@
 // 料金表（GitHub Pages の JSON と、アプリに同梱した assets/prices.json）と、利用者の登録の形。
 
-export type Category = 'music' | 'video' | 'ai' | 'shopping' | 'other';
+export type Category = 'music' | 'video' | 'ai' | 'shopping' | 'game' | 'cloud' | 'books' | 'other';
 /** 払い方。any は「どこで払っても同じ値段」 */
 export type Via = 'app' | 'web' | 'carrier';
 export type PriceVia = Via | 'any';
@@ -13,6 +13,8 @@ export type PriceEntry = {
   cycle: Cycle;
   amount: number;
   currency?: 'JPY' | 'USD';
+  /** 表の値段が税抜き（海外のサービスのドル表示）。日本の消費税 10% を足して計算する */
+  taxExcluded?: boolean;
   note?: string;
 };
 
@@ -60,6 +62,7 @@ export type Promo = {
 export type Catalog = {
   version: number;
   updatedAt: string;
+  /** 1ドルが何円か。カード会社の手数料込みの、実際の請求に近いレート */
   usdJpy: number;
   services: Service[];
   promos: Promo[];
@@ -80,6 +83,10 @@ export type Sub = {
   customName?: string;
   customAmount?: number;
   customCategory?: Category;
+  /** メモ（チャンネル名・だれの分など。同じサービスを何件も登録したときの見分け） */
+  memo?: string;
+  /** 実際の引き落とし額（自分で入力。料金表の値段より優先する。ドル払い・携帯会社払いなどでずれるとき） */
+  actualAmount?: number;
   /** 登録したときの値段（値上げに気づくため） */
   knownAmount: number;
   createdAt: string;

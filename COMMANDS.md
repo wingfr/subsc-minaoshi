@@ -362,6 +362,6 @@ npx expo-doctor
 - **EAS プロジェクト ID**: まだ（`eas init` で入る）
 - **RevenueCat**: まだ。Entitlement `ukasu_premium`、Offering `default`
 - **保存**: スマホの中（AsyncStorage）だけ。ログイン・サーバーなし
-- **料金表**: `assets/prices.json`（同梱）＝ `docs/prices.json`（Pages）。ドルは `usdJpy`（いまは 155）で円にする目安
+- **料金表**: `assets/prices.json`（同梱）＝ `docs/prices.json`（Pages）。ドルは消費税 10% を足して `usdJpy`（いまは 166）で円にする目安。レートが大きく動いたら `usdJpy` と `updatedAt` を直して push
 - **先に入れてあるネイティブ（まだコードでは使っていない）**: `expo-clipboard` `expo-image` `expo-symbols` `expo-device` `expo-localization` `expo-glass-effect`
 - **ホーム画面ウィジェット**: まだ（iOS のウィジェットは別のターゲットが要る）

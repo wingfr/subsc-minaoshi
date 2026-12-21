@@ -9,7 +9,7 @@ import { PRICES_URL } from './config';
 import { yen } from './format';
 import { notifyNow } from './notify';
 import { PREMIUM_CACHE_KEY } from './premium';
-import { chargeOf, nameOf } from './pricing';
+import { chargeOf, labelOf } from './pricing';
 import { STORAGE_KEYS, isCatalog } from './store';
 import type { Sub } from './types';
 
@@ -30,13 +30,13 @@ TaskManager.defineTask(TASK, async () => {
     const subs: Sub[] = JSON.parse((await AsyncStorage.getItem(STORAGE_KEYS.subs)) ?? '[]');
     const notified: Record<string, number> = JSON.parse((await AsyncStorage.getItem(NOTIFIED_KEY)) ?? '{}');
     for (const s of subs) {
-      if (s.serviceId === 'custom') continue;
+      if (s.serviceId === 'custom' || s.actualAmount) continue;
       const now = chargeOf(data, s);
       // 同じ値上げは 1 回だけ知らせる
       if (s.knownAmount > 0 && now !== s.knownAmount && notified[s.id] !== now) {
         notified[s.id] = now;
         await notifyNow(
-          now > s.knownAmount ? `${nameOf(data, s)}が値上げされました` : `${nameOf(data, s)}の値段が変わりました`,
+          now > s.knownAmount ? `${labelOf(data, s)}が値上げされました` : `${labelOf(data, s)}の値段が変わりました`,
           `${yen(s.knownAmount)} → ${yen(now)}。アプリで見直しを確かめましょう`,
           { kind: 'price', subId: s.id },
         );

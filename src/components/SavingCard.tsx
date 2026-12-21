@@ -55,9 +55,11 @@ export function SavingCard({
   locked,
   onUnlock,
   compact,
+  memo,
 }: {
   s: Saving;
   name: string;
+  memo?: string;
   color?: string;
   index: number;
   locked?: boolean;
@@ -79,6 +81,7 @@ export function SavingCard({
           <Text style={styles.title} numberOfLines={2}>
             {locked ? 'プレミアムで見られます' : s.title}
           </Text>
+          {memo && !locked ? <Text style={styles.memo}>{memo}</Text> : null}
         </View>
         <View style={styles.amountBox}>
           <Text style={styles.amountLabel}>年</Text>
@@ -124,6 +127,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   pills: { flexDirection: 'row', gap: 5, flexWrap: 'wrap' },
   title: { fontSize: 15, fontWeight: '800', color: C.ink },
+  memo: { fontSize: 12, fontWeight: '700', color: C.green },
   amountBox: { alignItems: 'flex-end' },
   amountLabel: { fontSize: 10, fontWeight: '700', color: C.sub },
   amount: { fontSize: 19, fontWeight: '900', color: C.greenDeep },

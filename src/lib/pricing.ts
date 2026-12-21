@@ -10,9 +10,12 @@ export function findPlan(cat: Catalog, sub: Pick<Sub, 'serviceId' | 'planId'>): 
   return { service, plan: service?.plans.find((p) => p.id === sub.planId) };
 }
 
-/** 円にする（ドルの料金は料金表のレートで目安にする） */
-export function yenOf(e: Pick<PriceEntry, 'amount' | 'currency'>, usdJpy: number): number {
-  return e.currency === 'USD' ? Math.round(e.amount * usdJpy) : e.amount;
+export const TAX = 0.1;
+
+/** 円にする。税抜きの値段には消費税を足し、ドルは料金表のレートで目安にする（$20 → $22 → ¥3,652） */
+export function yenOf(e: Pick<PriceEntry, 'amount' | 'currency' | 'taxExcluded'>, usdJpy: number): number {
+  const withTax = e.taxExcluded ? Math.round(e.amount * (1 + TAX) * 100) / 100 : e.amount;
+  return Math.round(e.currency === 'USD' ? withTax * usdJpy : withTax);
 }
 
 export const perYear = (cycle: Cycle) => (cycle === 'month' ? 12 : 1);
@@ -41,6 +44,7 @@ export function isUsd(plan: Plan | undefined): boolean {
 /** 1 回の引き落とし額（円） */
 export function chargeOf(cat: Catalog, sub: Sub): number {
   if (sub.serviceId === 'custom') return sub.customAmount ?? 0;
+  if (sub.actualAmount && sub.actualAmount > 0) return sub.actualAmount;
   const { plan } = findPlan(cat, sub);
   const e = plan ? entryFor(plan, sub.via, sub.cycle) : undefined;
   return e ? yenOf(e, cat.usdJpy) : sub.knownAmount;
@@ -67,6 +71,11 @@ export function nameOf(cat: Catalog, sub: Sub): string {
   return findService(cat, sub.serviceId)?.short ?? '（料金表にないサービス）';
 }
 
+/** メモがあれば名前に添える（通知・トースト・見出しなど、1 行で見分けたいところ） */
+export function labelOf(cat: Catalog, sub: Sub): string {
+  return sub.memo ? `${nameOf(cat, sub)}（${sub.memo}）` : nameOf(cat, sub);
+}
+
 export function planNameOf(cat: Catalog, sub: Sub): string {
   if (sub.serviceId === 'custom') return sub.cycle === 'month' ? '月払い' : '年払い';
   return findPlan(cat, sub).plan?.name ?? '';
@@ -88,10 +97,13 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   video: '動画',
   ai: 'AI',
   shopping: '買い物',
+  game: 'ゲーム',
+  cloud: 'クラウド・仕事',
+  books: '本・学び',
   other: 'その他',
 };
 
-export const CATEGORY_ORDER: Category[] = ['music', 'video', 'ai', 'shopping', 'other'];
+export const CATEGORY_ORDER: Category[] = ['music', 'video', 'ai', 'shopping', 'game', 'cloud', 'books', 'other'];
 
 export const VIA_LABEL: Record<Via, string> = {
   app: 'App Store',

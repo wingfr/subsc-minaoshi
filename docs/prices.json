@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21",
-  "usdJpy": 155,
+  "updatedAt": "2026-12-22",
+  "usdJpy": 166,
   "services": [
     {
       "id": "spotify",
@@ -14,10 +14,57 @@
       "checkedAt": "2026-12-21",
       "source": "official",
       "plans": [
-        { "id": "individual", "name": "Standard（個人）", "tier": "individual", "prices": [{ "via": "any", "cycle": "month", "amount": 1080 }] },
-        { "id": "student", "name": "学生", "tier": "individual", "requires": "univ", "prices": [{ "via": "any", "cycle": "month", "amount": 580 }] },
-        { "id": "duo", "name": "Duo（2人）", "tier": "duo", "seats": 2, "prices": [{ "via": "any", "cycle": "month", "amount": 1480 }] },
-        { "id": "family", "name": "Family（6人まで）", "tier": "family", "seats": 6, "prices": [{ "via": "any", "cycle": "month", "amount": 1880 }] }
+        {
+          "id": "individual",
+          "name": "Standard（個人）",
+          "tier": "individual",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1080
+            }
+          ]
+        },
+        {
+          "id": "student",
+          "name": "学生",
+          "tier": "individual",
+          "requires": "univ",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 580
+            }
+          ]
+        },
+        {
+          "id": "duo",
+          "name": "Duo（2人）",
+          "tier": "duo",
+          "seats": 2,
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1480
+            }
+          ]
+        },
+        {
+          "id": "family",
+          "name": "Family（6人まで）",
+          "tier": "family",
+          "seats": 6,
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1880
+            }
+          ]
+        }
       ]
     },
     {
@@ -31,9 +78,44 @@
       "checkedAt": "2026-12-21",
       "source": "official",
       "plans": [
-        { "id": "individual", "name": "個人", "tier": "individual", "prices": [{ "via": "any", "cycle": "month", "amount": 1180 }] },
-        { "id": "student", "name": "学生", "tier": "individual", "requires": "univ", "prices": [{ "via": "any", "cycle": "month", "amount": 680 }] },
-        { "id": "family", "name": "ファミリー（6人まで）", "tier": "family", "seats": 6, "prices": [{ "via": "any", "cycle": "month", "amount": 1980 }] }
+        {
+          "id": "individual",
+          "name": "個人",
+          "tier": "individual",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1180
+            }
+          ]
+        },
+        {
+          "id": "student",
+          "name": "学生",
+          "tier": "individual",
+          "requires": "univ",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 680
+            }
+          ]
+        },
+        {
+          "id": "family",
+          "name": "ファミリー（6人まで）",
+          "tier": "family",
+          "seats": 6,
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1980
+            }
+          ]
+        }
       ]
     },
     {
@@ -52,10 +134,28 @@
           "name": "一般",
           "tier": "individual",
           "prices": [
-            { "via": "app", "cycle": "month", "amount": 1080 },
-            { "via": "web", "cycle": "month", "amount": 980, "note": "LINE STORE で払う場合" },
-            { "via": "app", "cycle": "year", "amount": 10800 },
-            { "via": "web", "cycle": "year", "amount": 9600, "note": "LINE STORE で払う場合" }
+            {
+              "via": "app",
+              "cycle": "month",
+              "amount": 1080
+            },
+            {
+              "via": "web",
+              "cycle": "month",
+              "amount": 980,
+              "note": "LINE STORE で払う場合"
+            },
+            {
+              "via": "app",
+              "cycle": "year",
+              "amount": 10800
+            },
+            {
+              "via": "web",
+              "cycle": "year",
+              "amount": 9600,
+              "note": "LINE STORE で払う場合"
+            }
           ]
         },
         {
@@ -64,8 +164,98 @@
           "tier": "individual",
           "requires": "univ",
           "prices": [
-            { "via": "app", "cycle": "month", "amount": 580 },
-            { "via": "web", "cycle": "month", "amount": 480, "note": "LINE STORE で払う場合" }
+            {
+              "via": "app",
+              "cycle": "month",
+              "amount": 580
+            },
+            {
+              "via": "web",
+              "cycle": "month",
+              "amount": 480,
+              "note": "LINE STORE で払う場合"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amazon-music",
+      "name": "Amazon Music Unlimited",
+      "short": "Amazon Music",
+      "category": "music",
+      "swapGroup": "music",
+      "color": "#25D1DA",
+      "url": "https://www.amazon.co.jp/music/unlimited",
+      "checkedAt": "2026-12-21",
+      "source": "news",
+      "plans": [
+        {
+          "id": "individual",
+          "name": "個人",
+          "tier": "individual",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1180
+            }
+          ]
+        },
+        {
+          "id": "prime",
+          "name": "個人（プライム会員）",
+          "tier": "individual",
+          "requires": "prime",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1080
+            },
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 10800
+            }
+          ]
+        },
+        {
+          "id": "student",
+          "name": "学生",
+          "tier": "individual",
+          "requires": "univ",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 580
+            }
+          ]
+        },
+        {
+          "id": "family",
+          "name": "ファミリー",
+          "tier": "family",
+          "seats": 6,
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1980
+            }
+          ]
+        },
+        {
+          "id": "one-device",
+          "name": "1台限定",
+          "tier": "lite",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 580
+            }
           ]
         }
       ]
@@ -80,67 +270,77 @@
       "checkedAt": "2026-12-21",
       "source": "news",
       "plans": [
-        { "id": "individual", "name": "Premium（個人）", "tier": "individual", "includes": ["music"], "prices": [{ "via": "any", "cycle": "month", "amount": 1280 }] },
-        { "id": "student", "name": "Premium 学生", "tier": "individual", "requires": "univ", "includes": ["music"], "prices": [{ "via": "any", "cycle": "month", "amount": 780 }] },
-        { "id": "family", "name": "Premium ファミリー", "tier": "family", "seats": 6, "includes": ["music"], "prices": [{ "via": "any", "cycle": "month", "amount": 2280 }] },
-        { "id": "lite", "name": "Premium Lite（音楽なし）", "tier": "lite", "prices": [{ "via": "any", "cycle": "month", "amount": 780 }] },
-        { "id": "music", "name": "YouTube Music Premium", "tier": "individual", "swapGroup": "music", "category": "music", "prices": [{ "via": "any", "cycle": "month", "amount": 1080 }] }
-      ]
-    },
-    {
-      "id": "amazon-music",
-      "name": "Amazon Music Unlimited",
-      "short": "Amazon Music",
-      "category": "music",
-      "swapGroup": "music",
-      "color": "#25D1DA",
-      "url": "https://www.amazon.co.jp/music/unlimited",
-      "checkedAt": "2026-12-21",
-      "source": "news",
-      "plans": [
-        { "id": "individual", "name": "個人", "tier": "individual", "prices": [{ "via": "any", "cycle": "month", "amount": 1180 }] },
-        {
-          "id": "prime",
-          "name": "個人（プライム会員）",
-          "tier": "individual",
-          "requires": "prime",
-          "prices": [
-            { "via": "any", "cycle": "month", "amount": 1080 },
-            { "via": "any", "cycle": "year", "amount": 10800 }
-          ]
-        },
-        { "id": "student", "name": "学生", "tier": "individual", "requires": "univ", "prices": [{ "via": "any", "cycle": "month", "amount": 580 }] },
-        { "id": "family", "name": "ファミリー", "tier": "family", "seats": 6, "prices": [{ "via": "any", "cycle": "month", "amount": 1980 }] },
-        { "id": "one-device", "name": "1台限定", "tier": "lite", "prices": [{ "via": "any", "cycle": "month", "amount": 580 }] }
-      ]
-    },
-    {
-      "id": "amazon-prime",
-      "name": "Amazonプライム",
-      "short": "プライム",
-      "category": "shopping",
-      "color": "#1A98FF",
-      "url": "https://www.amazon.co.jp/prime",
-      "checkedAt": "2026-12-21",
-      "source": "news",
-      "plans": [
         {
           "id": "individual",
-          "name": "プライム",
+          "name": "Premium（個人）",
           "tier": "individual",
+          "includes": [
+            "music"
+          ],
           "prices": [
-            { "via": "any", "cycle": "month", "amount": 600 },
-            { "via": "any", "cycle": "year", "amount": 5900 }
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1280
+            }
           ]
         },
         {
           "id": "student",
-          "name": "Prime Student",
+          "name": "Premium 学生",
           "tier": "individual",
           "requires": "univ",
+          "includes": [
+            "music"
+          ],
           "prices": [
-            { "via": "any", "cycle": "month", "amount": 300 },
-            { "via": "any", "cycle": "year", "amount": 2950 }
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 780
+            }
+          ]
+        },
+        {
+          "id": "family",
+          "name": "Premium ファミリー",
+          "tier": "family",
+          "seats": 6,
+          "includes": [
+            "music"
+          ],
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 2280
+            }
+          ]
+        },
+        {
+          "id": "lite",
+          "name": "Premium Lite（音楽なし）",
+          "tier": "lite",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 780
+            }
+          ]
+        },
+        {
+          "id": "music",
+          "name": "YouTube Music Premium",
+          "tier": "individual",
+          "swapGroup": "music",
+          "category": "music",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1080
+            }
           ]
         }
       ]
@@ -155,9 +355,42 @@
       "checkedAt": "2026-12-21",
       "source": "news",
       "plans": [
-        { "id": "ads", "name": "広告つきスタンダード", "tier": "ads", "prices": [{ "via": "any", "cycle": "month", "amount": 990 }] },
-        { "id": "standard", "name": "スタンダード", "tier": "standard", "prices": [{ "via": "any", "cycle": "month", "amount": 1790 }] },
-        { "id": "premium", "name": "プレミアム", "tier": "premium", "prices": [{ "via": "any", "cycle": "month", "amount": 2590 }] }
+        {
+          "id": "ads",
+          "name": "広告つきスタンダード",
+          "tier": "ads",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 990
+            }
+          ]
+        },
+        {
+          "id": "standard",
+          "name": "スタンダード",
+          "tier": "standard",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1790
+            }
+          ]
+        },
+        {
+          "id": "premium",
+          "name": "プレミアム",
+          "tier": "premium",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 2590
+            }
+          ]
+        }
       ]
     },
     {
@@ -175,8 +408,16 @@
           "name": "スタンダード",
           "tier": "standard",
           "prices": [
-            { "via": "any", "cycle": "month", "amount": 1250 },
-            { "via": "any", "cycle": "year", "amount": 12500 }
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1250
+            },
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 12500
+            }
           ]
         },
         {
@@ -184,9 +425,237 @@
           "name": "プレミアム",
           "tier": "premium",
           "prices": [
-            { "via": "any", "cycle": "month", "amount": 1670 },
-            { "via": "web", "cycle": "year", "amount": 16700 },
-            { "via": "app", "cycle": "year", "amount": 16800 }
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1670
+            },
+            {
+              "via": "web",
+              "cycle": "year",
+              "amount": 16700
+            },
+            {
+              "via": "app",
+              "cycle": "year",
+              "amount": 16800
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u-next",
+      "name": "U-NEXT",
+      "short": "U-NEXT",
+      "category": "video",
+      "color": "#1B2A4A",
+      "url": "https://help.unext.jp/guide/detail/how-to-use-the-mosteco-video-unlimited-service",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "monthly",
+          "name": "月額プラン（毎月1,200円分のポイントつき）",
+          "tier": "standard",
+          "prices": [
+            {
+              "via": "web",
+              "cycle": "month",
+              "amount": 2189,
+              "note": "Webサイトで払う場合"
+            },
+            {
+              "via": "app",
+              "cycle": "month",
+              "amount": 2400
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hulu",
+      "name": "Hulu",
+      "short": "Hulu",
+      "category": "video",
+      "color": "#0E9F5E",
+      "url": "https://www.hulu.jp/static/legal/act/",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "monthly",
+          "name": "見放題（毎月400ポイントつき）",
+          "tier": "standard",
+          "prices": [
+            {
+              "via": "web",
+              "cycle": "month",
+              "amount": 1320,
+              "note": "Webサイトで払う場合"
+            },
+            {
+              "via": "app",
+              "cycle": "month",
+              "amount": 1450
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apple-tv",
+      "name": "Apple TV",
+      "short": "Apple TV",
+      "category": "video",
+      "color": "#1C1C1E",
+      "url": "https://www.apple.com/jp/apple-tv-app/",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "monthly",
+          "name": "月額",
+          "tier": "standard",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1200
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dazn",
+      "name": "DAZN",
+      "short": "DAZN",
+      "category": "video",
+      "color": "#0C161C",
+      "url": "https://www.dazn.com/ja-JP/help/articles/16184063399709",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "standard",
+          "name": "スタンダード（月額更新）",
+          "tier": "standard",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 4200
+            },
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 32000,
+              "note": "年額前払い"
+            }
+          ]
+        },
+        {
+          "id": "standard-annual",
+          "name": "スタンダード（年間契約・月々払い）",
+          "tier": "standard",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 3200
+            }
+          ]
+        },
+        {
+          "id": "global",
+          "name": "グローバル",
+          "tier": "global",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 980
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "niconico",
+      "name": "ニコニコプレミアム",
+      "short": "ニコニコ",
+      "category": "video",
+      "color": "#252525",
+      "url": "https://qa.nicovideo.jp/faq/show/848?site_domain=default",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "premium",
+          "name": "プレミアム会員",
+          "tier": "standard",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 990
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twitch",
+      "name": "Twitch（チャンネルのサブスク）",
+      "short": "Twitch",
+      "category": "video",
+      "color": "#9146FF",
+      "url": "https://www.twitch.tv/",
+      "checkedAt": "2026-12-22",
+      "source": "news",
+      "plans": [
+        {
+          "id": "tier1",
+          "name": "Tier 1",
+          "tier": "tier1",
+          "prices": [
+            {
+              "via": "web",
+              "cycle": "month",
+              "amount": 700,
+              "note": "Webサイトで払う場合"
+            },
+            {
+              "via": "app",
+              "cycle": "month",
+              "amount": 900
+            }
+          ]
+        },
+        {
+          "id": "tier2",
+          "name": "Tier 2",
+          "tier": "tier2",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1400
+            }
+          ]
+        },
+        {
+          "id": "tier3",
+          "name": "Tier 3",
+          "tier": "tier3",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 3500
+            }
           ]
         }
       ]
@@ -202,9 +671,48 @@
       "checkedAt": "2026-12-21",
       "source": "official",
       "plans": [
-        { "id": "go", "name": "Go", "tier": "ai-light", "prices": [{ "via": "web", "cycle": "month", "amount": 8, "currency": "USD" }] },
-        { "id": "plus", "name": "Plus", "tier": "ai-plus", "prices": [{ "via": "web", "cycle": "month", "amount": 20, "currency": "USD" }] },
-        { "id": "pro", "name": "Pro", "tier": "ai-pro", "prices": [{ "via": "web", "cycle": "month", "amount": 100, "currency": "USD" }] }
+        {
+          "id": "go",
+          "name": "Go",
+          "tier": "ai-light",
+          "prices": [
+            {
+              "via": "web",
+              "cycle": "month",
+              "amount": 8,
+              "currency": "USD",
+              "taxExcluded": true
+            }
+          ]
+        },
+        {
+          "id": "plus",
+          "name": "Plus",
+          "tier": "ai-plus",
+          "prices": [
+            {
+              "via": "web",
+              "cycle": "month",
+              "amount": 20,
+              "currency": "USD",
+              "taxExcluded": true
+            }
+          ]
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "tier": "ai-pro",
+          "prices": [
+            {
+              "via": "web",
+              "cycle": "month",
+              "amount": 100,
+              "currency": "USD",
+              "taxExcluded": true
+            }
+          ]
+        }
       ]
     },
     {
@@ -215,7 +723,7 @@
       "swapGroup": "ai",
       "color": "#D97757",
       "url": "https://claude.com/pricing",
-      "checkedAt": "2026-12-21",
+      "checkedAt": "2026-12-22",
       "source": "official",
       "plans": [
         {
@@ -223,11 +731,36 @@
           "name": "Pro",
           "tier": "ai-plus",
           "prices": [
-            { "via": "web", "cycle": "month", "amount": 20, "currency": "USD" },
-            { "via": "web", "cycle": "year", "amount": 200, "currency": "USD" }
+            {
+              "via": "web",
+              "cycle": "month",
+              "amount": 20,
+              "currency": "USD",
+              "taxExcluded": true
+            },
+            {
+              "via": "web",
+              "cycle": "year",
+              "amount": 200,
+              "currency": "USD",
+              "taxExcluded": true
+            }
           ]
         },
-        { "id": "max", "name": "Max", "tier": "ai-pro", "prices": [{ "via": "web", "cycle": "month", "amount": 100, "currency": "USD" }] }
+        {
+          "id": "max",
+          "name": "Max",
+          "tier": "ai-pro",
+          "prices": [
+            {
+              "via": "web",
+              "cycle": "month",
+              "amount": 100,
+              "currency": "USD",
+              "taxExcluded": true
+            }
+          ]
+        }
       ]
     },
     {
@@ -241,9 +774,547 @@
       "checkedAt": "2026-12-21",
       "source": "official",
       "plans": [
-        { "id": "plus", "name": "AI Plus", "tier": "ai-light", "prices": [{ "via": "any", "cycle": "month", "amount": 725 }] },
-        { "id": "pro", "name": "AI Pro", "tier": "ai-plus", "prices": [{ "via": "any", "cycle": "month", "amount": 2900 }] },
-        { "id": "pro-student", "name": "AI Pro（学生 75%オフ）", "tier": "ai-plus", "requires": "univ", "prices": [{ "via": "any", "cycle": "month", "amount": 725 }] }
+        {
+          "id": "plus",
+          "name": "AI Plus",
+          "tier": "ai-light",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 725
+            }
+          ]
+        },
+        {
+          "id": "pro",
+          "name": "AI Pro",
+          "tier": "ai-plus",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 2900
+            }
+          ]
+        },
+        {
+          "id": "pro-student",
+          "name": "AI Pro（学生 75%オフ）",
+          "tier": "ai-plus",
+          "requires": "univ",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 725
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amazon-prime",
+      "name": "Amazonプライム",
+      "short": "プライム",
+      "category": "shopping",
+      "color": "#1A98FF",
+      "url": "https://www.amazon.co.jp/prime",
+      "checkedAt": "2026-12-21",
+      "source": "news",
+      "plans": [
+        {
+          "id": "individual",
+          "name": "プライム",
+          "tier": "individual",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 600
+            },
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 5900
+            }
+          ]
+        },
+        {
+          "id": "student",
+          "name": "Prime Student",
+          "tier": "individual",
+          "requires": "univ",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 300
+            },
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 2950
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apple-arcade",
+      "name": "Apple Arcade",
+      "short": "Apple Arcade",
+      "category": "game",
+      "color": "#E8453C",
+      "url": "https://www.apple.com/jp/apple-arcade/",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "monthly",
+          "name": "個人",
+          "tier": "standard",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 900
+            },
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 6000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nintendo-online",
+      "name": "Nintendo Switch Online",
+      "short": "Switch Online",
+      "category": "game",
+      "color": "#E60012",
+      "url": "https://www.nintendo.com/jp/hardware/switch/onlineservice/",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "individual",
+          "name": "個人プラン",
+          "tier": "individual",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 400
+            },
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 3000
+            }
+          ]
+        },
+        {
+          "id": "family",
+          "name": "ファミリープラン（8人まで）",
+          "tier": "family",
+          "seats": 8,
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 5800
+            }
+          ]
+        },
+        {
+          "id": "expansion",
+          "name": "個人プラン＋追加パック",
+          "tier": "expansion",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 5900
+            }
+          ]
+        },
+        {
+          "id": "expansion-family",
+          "name": "ファミリープラン＋追加パック",
+          "tier": "expansion-family",
+          "seats": 8,
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 9900
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "icloud",
+      "name": "iCloud+",
+      "short": "iCloud+",
+      "category": "cloud",
+      "color": "#3693F3",
+      "url": "https://support.apple.com/ja-jp/108047",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "50gb",
+          "name": "50GB",
+          "tier": "50gb",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 180
+            }
+          ]
+        },
+        {
+          "id": "200gb",
+          "name": "200GB",
+          "tier": "200gb",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 540
+            }
+          ]
+        },
+        {
+          "id": "2tb",
+          "name": "2TB",
+          "tier": "2tb",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1800
+            }
+          ]
+        },
+        {
+          "id": "6tb",
+          "name": "6TB",
+          "tier": "6tb",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 5500
+            }
+          ]
+        },
+        {
+          "id": "12tb",
+          "name": "12TB",
+          "tier": "12tb",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 11000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apple-one",
+      "name": "Apple One",
+      "short": "Apple One",
+      "category": "cloud",
+      "color": "#5E5CE6",
+      "url": "https://www.apple.com/jp/apple-one/",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "individual",
+          "name": "個人（iCloud+ 50GB）",
+          "tier": "individual",
+          "includes": [
+            "music",
+            "apple-tv",
+            "apple-arcade",
+            "icloud/50gb"
+          ],
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1350
+            }
+          ]
+        },
+        {
+          "id": "family",
+          "name": "ファミリー（iCloud+ 200GB・6人まで）",
+          "tier": "family",
+          "seats": 6,
+          "includes": [
+            "music",
+            "apple-tv",
+            "apple-arcade",
+            "icloud/50gb",
+            "icloud/200gb"
+          ],
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 2500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google-one",
+      "name": "Google One",
+      "short": "Google One",
+      "category": "cloud",
+      "color": "#1A73E8",
+      "url": "https://one.google.com/about/plans",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "basic",
+          "name": "ベーシック（100GB）",
+          "tier": "100gb",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 290
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "microsoft-365",
+      "name": "Microsoft 365",
+      "short": "Microsoft 365",
+      "category": "cloud",
+      "color": "#D83B01",
+      "url": "https://www.microsoft.com/ja-jp/microsoft-365/buy/compare-all-microsoft-365-products",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "personal",
+          "name": "Personal",
+          "tier": "individual",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 2130
+            },
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 21300
+            }
+          ]
+        },
+        {
+          "id": "family",
+          "name": "Family（6人まで）",
+          "tier": "family",
+          "seats": 6,
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 2740
+            },
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 27400
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adobe",
+      "name": "Adobe Creative Cloud",
+      "short": "Adobe",
+      "category": "cloud",
+      "color": "#DA1F26",
+      "url": "https://www.adobe.com/jp/creativecloud/plans.html",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "photoshop",
+          "name": "Photoshop 単体（年間プラン・月々払い）",
+          "tier": "photoshop",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 3280
+            }
+          ]
+        },
+        {
+          "id": "pro",
+          "name": "Creative Cloud Pro（年間プラン・月々払い）",
+          "tier": "pro",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 9080
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canva",
+      "name": "Canva",
+      "short": "Canva",
+      "category": "cloud",
+      "color": "#7D2AE8",
+      "url": "https://www.canva.com/ja_jp/pricing/",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "pro",
+          "name": "Canvaプロ",
+          "tier": "individual",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1180
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "audible",
+      "name": "Audible",
+      "short": "Audible",
+      "category": "books",
+      "color": "#F7991C",
+      "url": "https://www.audible.co.jp/",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "standard",
+          "name": "スタンダード",
+          "tier": "standard",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 880
+            }
+          ]
+        },
+        {
+          "id": "premium",
+          "name": "プレミアム",
+          "tier": "premium",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 1500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line-stamp",
+      "name": "LINEスタンプ プレミアム",
+      "short": "LINEスタンプ",
+      "category": "other",
+      "color": "#06C755",
+      "url": "https://help.line.me/webstore/web/?contentId=20014391",
+      "checkedAt": "2026-12-22",
+      "source": "official",
+      "plans": [
+        {
+          "id": "basic",
+          "name": "ベーシックコース",
+          "tier": "basic",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 290
+            },
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 2900
+            }
+          ]
+        },
+        {
+          "id": "basic-student",
+          "name": "ベーシックコース 学割",
+          "tier": "basic",
+          "requires": "univ",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 150
+            }
+          ]
+        },
+        {
+          "id": "deluxe",
+          "name": "デラックスコース",
+          "tier": "deluxe",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 650
+            },
+            {
+              "via": "any",
+              "cycle": "year",
+              "amount": 6500
+            }
+          ]
+        },
+        {
+          "id": "deluxe-student",
+          "name": "デラックスコース 学割",
+          "tier": "deluxe",
+          "requires": "univ",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 490
+            }
+          ]
+        }
       ]
     }
   ],

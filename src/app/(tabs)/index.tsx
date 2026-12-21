@@ -14,7 +14,7 @@ import { SubRow } from '@/components/SubRow';
 import { Bar, Card, Empty, SectionTitle, ServiceIcon } from '@/components/ui';
 import { daysUntil, monthTotal, upcoming } from '@/lib/billing';
 import { whenText, yen } from '@/lib/format';
-import { CATEGORY_LABEL, CATEGORY_ORDER, VIA_LABEL, annualOf, categoryOf, colorOf, nameOf } from '@/lib/pricing';
+import { CATEGORY_LABEL, CATEGORY_ORDER, VIA_LABEL, annualOf, categoryOf, colorOf, labelOf, nameOf } from '@/lib/pricing';
 import { useStore } from '@/lib/store';
 import { useTabAnim } from '@/lib/tabAnim';
 import { C, CAT_COLOR, R, T, font, shadow } from '@/lib/theme';
@@ -98,7 +98,7 @@ export default function Home() {
                 </View>
                 {priceChanges.map((c) => (
                   <Text key={c.sub.id} style={styles.priceRow}>
-                    {nameOf(catalog, c.sub)}　{yen(c.from)} → <Text style={{ fontWeight: '900' }}>{yen(c.to)}</Text>
+                    {labelOf(catalog, c.sub)}　{yen(c.from)} → <Text style={{ fontWeight: '900' }}>{yen(c.to)}</Text>
                   </Text>
                 ))}
                 <Pressy style={styles.priceOk} hapticKind="light" onPress={ackPriceChanges}>
@@ -149,6 +149,11 @@ export default function Home() {
                       <Text style={styles.nextName} numberOfLines={1}>
                         {name}
                       </Text>
+                      {c.sub.memo ? (
+                        <Text style={styles.nextMemo} numberOfLines={1}>
+                          {c.sub.memo}
+                        </Text>
+                      ) : null}
                       <Text style={styles.nextAmount}>{yen(c.amount)}</Text>
                       <Text style={styles.nextDate}>
                         {date.getMonth() + 1}/{date.getDate()}
@@ -232,11 +237,12 @@ const styles = StyleSheet.create({
   nextTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   when: { fontSize: 10, fontWeight: '800', color: C.greenDeep, backgroundColor: C.greenPale, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
   nextName: { fontSize: 13, fontWeight: '800', color: C.ink },
+  nextMemo: { fontSize: 11, fontWeight: '700', color: C.green, marginTop: -2 },
   nextAmount: { fontSize: 15, fontWeight: '900', color: C.ink },
   nextDate: { fontSize: 11, color: C.sub, fontWeight: '600' },
   catRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
   catDot: { width: 10, height: 10, borderRadius: 5 },
-  catName: { width: 50, fontSize: 13, fontWeight: '700', color: C.ink },
+  catName: { width: 92, fontSize: 13, fontWeight: '700', color: C.ink },
   catNum: { width: 70, textAlign: 'right', fontSize: 13, fontWeight: '800', color: C.ink },
   divider: { height: 1, backgroundColor: C.line, marginVertical: 10 },
   subHead: { fontSize: 12, fontWeight: '800', color: C.sub, marginBottom: 4 },

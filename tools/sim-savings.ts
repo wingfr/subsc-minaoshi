@@ -120,10 +120,87 @@ eq('サービス id が重複しない', new Set(cat.services.map((s) => s.id)).
 // --- ドル（Claude Pro 年払い）---
 {
   const c = sub('claude', 'pro');
-  eq('Claude 月額は 20 ドル × 155', chargeOf(cat, c), 3100);
+  // 実際の請求：$20 ＋ 消費税 10% ＝ $22 → 3,652 円（2026-12 の明細）
+  eq('Claude 月額は (20 ドル＋税) × 166 ＝ 明細と同じ', chargeOf(cat, c), 3652);
   const r = review(cat, [c], P({}), TODAY);
-  eq('Claude 年払い', r.best[0]?.yearly, 37200 - 31000);
+  eq('Claude 年払い（$200＋税 ＝ $220 → 36,520 円）', r.best[0]?.yearly, 3652 * 12 - 36520);
   eq('AI は乗り換えを出さない', r.best.concat(r.others).some((s) => s.kinds.includes('switch')), false);
+}
+
+// --- U-NEXT（App Store 2,400 → Web 2,189）---
+{
+  const app = sub('u-next', 'monthly', { via: 'app' });
+  eq('U-NEXT App Store 払い', chargeOf(cat, app), 2400);
+  const r = review(cat, [app], P({}), TODAY);
+  eq('U-NEXT Web 払いにすると', r.best[0]?.yearly, (2400 - 2189) * 12);
+  eq('U-NEXT 種類', r.best[0]?.kinds, ['via']);
+  const web = sub('u-next', 'monthly', { via: 'web' });
+  eq('U-NEXT Web 払いなら何も出ない', review(cat, [web], P({}), TODAY).total, 0);
+  const carrier = sub('u-next', 'monthly', { via: 'carrier' });
+  eq('U-NEXT 携帯会社払いは Web と同じとみなす', chargeOf(cat, carrier), 2189);
+}
+
+// --- Hulu（App Store 1,450 → Web 1,320）---
+{
+  const app = sub('hulu', 'monthly', { via: 'app' });
+  eq('Hulu App Store 払い', chargeOf(cat, app), 1450);
+  eq('Hulu Web 払いにすると', review(cat, [app], P({}), TODAY).best[0]?.yearly, (1450 - 1320) * 12);
+  eq('Hulu Web 払いなら何も出ない', review(cat, [sub('hulu', 'monthly', { via: 'web' })], P({}), TODAY).total, 0);
+}
+
+// --- 2026-12-22 に足したサービス ---
+{
+  const dazn = sub('dazn', 'standard');
+  eq('DAZN 月額更新 → 年額前払い', review(cat, [dazn], P({}), TODAY).best[0]?.yearly, 4200 * 12 - 32000);
+  const ns = sub('nintendo-online', 'individual');
+  eq('Switch Online 1か月 → 12か月', review(cat, [ns], P({}), TODAY).best[0]?.yearly, 400 * 12 - 3000);
+  const arc = sub('apple-arcade', 'monthly');
+  eq('Apple Arcade 年払い', review(cat, [arc], P({}), TODAY).best[0]?.yearly, 900 * 12 - 6000);
+  const ms = sub('microsoft-365', 'personal');
+  eq('Microsoft 365 年払い', review(cat, [ms], P({}), TODAY).best[0]?.yearly, 2130 * 12 - 21300);
+  const st = sub('line-stamp', 'basic');
+  eq('LINEスタンプ 学割', review(cat, [st], P({ student: 'univ' }), TODAY).best[0]?.yearly, (290 - 150) * 12);
+  eq('LINEスタンプ 学生でなければ年払い', review(cat, [st], P({}), TODAY).best[0]?.yearly, 290 * 12 - 2900);
+  const ic = sub('icloud', '2tb');
+  eq('iCloud+ は容量ちがいをすすめない', review(cat, [ic], P({}), TODAY).total, 0);
+}
+
+// --- Twitch（アプリ 900 → Web 700）---
+{
+  const app = sub('twitch', 'tier1', { via: 'app' });
+  eq('Twitch Tier 1 アプリ払い', chargeOf(cat, app), 900);
+  eq('Twitch Web 払いにすると', review(cat, [app], P({}), TODAY).best[0]?.yearly, (900 - 700) * 12);
+  eq('Twitch Tier 2 はすすめない', review(cat, [sub('twitch', 'tier2')], P({}), TODAY).total, 0);
+}
+
+// --- Apple One のかぶり ---
+{
+  const one = sub('apple-one', 'individual');
+  const am = sub('apple-music', 'individual');
+  const tv = sub('apple-tv', 'monthly');
+  const ic50 = sub('icloud', '50gb');
+  const ic2 = sub('icloud', '2tb');
+  const sp = sub('spotify', 'individual');
+  const r = review(cat, [one, am, tv, ic50, ic2, sp], P({}), TODAY);
+  const ov = (s: Sub) => r.best.find((b) => b.subId === s.id)?.kinds;
+  eq('Apple One に Apple Music が入っている', ov(am), ['overlap']);
+  eq('Apple One に Apple TV が入っている', ov(tv), ['overlap']);
+  eq('Apple One に iCloud+ 50GB が入っている', ov(ic50), ['overlap']);
+  eq('iCloud+ 2TB は Apple One 個人に入っていない', ov(ic2), undefined);
+  eq('Apple One があれば Spotify もかぶり', ov(sp), ['overlap']);
+  eq('Apple One 自体にはかぶりを出さない', ov(one), undefined);
+  const fam = sub('apple-one', 'family');
+  const ic200 = sub('icloud', '200gb');
+  eq('Apple One ファミリーには iCloud+ 200GB も入っている', review(cat, [fam, ic200], P({}), TODAY).best[0]?.kinds, ['overlap']);
+}
+
+// --- 実際の引き落とし額（自分で入力）---
+{
+  const c = sub('claude', 'pro', { actualAmount: 3700 });
+  eq('実際の額を優先', chargeOf(cat, c), 3700);
+  eq('実際の額で年払いの差を出す', review(cat, [c], P({}), TODAY).best[0]?.yearly, 3700 * 12 - 36520);
+  const sp = sub('spotify', 'individual', { actualAmount: 1080 });
+  eq('円のサービスにも入れられる', annualOf(cat, sp), 12960);
 }
 
 // --- 期間限定（Google AI Plus 1 年無料）---

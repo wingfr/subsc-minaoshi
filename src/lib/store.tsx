@@ -153,7 +153,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const priceChanges = useMemo(
     () =>
       subs
-        .filter((s) => s.serviceId !== 'custom')
+        .filter((s) => s.serviceId !== 'custom' && !s.actualAmount)
         .map((s) => ({ sub: s, from: s.knownAmount, to: chargeOf(catalog, s) }))
         .filter((c) => c.from > 0 && c.from !== c.to),
     [subs, catalog],

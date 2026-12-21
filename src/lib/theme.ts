@@ -32,14 +32,20 @@ export const CAT_COLOR: Record<Category, string> = {
   video: '#6C7BF2',
   ai: '#A56CF0',
   shopping: '#F2A23C',
+  game: '#E8574B',
+  cloud: '#3C9BE0',
+  books: '#C08A3E',
   other: '#8AA39A',
 };
 
-export const CAT_ICON: Record<Category, 'musical-notes' | 'play' | 'sparkles' | 'bag-handle' | 'apps'> = {
+export const CAT_ICON: Record<Category, 'musical-notes' | 'play' | 'sparkles' | 'bag-handle' | 'game-controller' | 'cloud' | 'book' | 'apps'> = {
   music: 'musical-notes',
   video: 'play',
   ai: 'sparkles',
   shopping: 'bag-handle',
+  game: 'game-controller',
+  cloud: 'cloud',
+  books: 'book',
   other: 'apps',
 };
 

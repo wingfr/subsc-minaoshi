@@ -35,8 +35,14 @@ export function review(cat: Catalog, subs: Sub[], profile: Profile, today: strin
   const all: Saving[] = [];
   const family: FamilyTip[] = [];
 
-  // かぶり：音楽が聞けるプラン（YouTube Premium など）を持っているか。音楽の組のサブスクはどれか
-  const musicIncluded = subs.find((s) => findPlan(cat, s).plan?.includes?.includes('music'));
+  // かぶり：ほかのサブスクのプランに含まれているか（YouTube Premium の音楽、Apple One の Apple TV・iCloud+ など）
+  const coveredBy = (s: Sub) =>
+    subs.find((o) => {
+      if (o.id === s.id) return false;
+      const inc = findPlan(cat, o).plan?.includes ?? [];
+      const g = groupOf(cat, s);
+      return inc.includes(s.serviceId) || inc.includes(`${s.serviceId}/${s.planId}`) || (!!g && inc.includes(g));
+    });
   const musicSubs = subs.filter((s) => s.serviceId !== 'custom' && groupOf(cat, s) === 'music');
   // 音楽が 2 つ以上なら、一番安いものを残す（同じ値段なら先に登録したもの）
   const keepMusic = [...musicSubs].sort((a, b) => annualOf(cat, a) - annualOf(cat, b) || a.createdAt.localeCompare(b.createdAt))[0];
@@ -100,22 +106,23 @@ export function review(cat: Catalog, subs: Sub[], profile: Profile, today: strin
 
     const group = groupOf(cat, sub);
 
-    // 2) かぶり：YouTube Premium で音楽も聞ける／音楽を 2 つ払っている
-    if (group === 'music') {
-      if (musicIncluded && musicIncluded.id !== sub.id) {
-        const inc = findPlan(cat, musicIncluded).service;
-        all.push({
-          id: `${sub.id}:overlap`,
-          subId: sub.id,
-          kinds: ['overlap'],
-          yearly: cur,
-          title: `${service.short}をやめる`,
-          detail: `${inc?.short ?? 'ほかのサブスク'}で音楽も聞けます。${service.short}をやめると年${yen(cur)}浮きます。`,
-          before: cur,
-          after: 0,
-          url: service.url,
-        });
-      } else if (keepMusic && keepMusic.id !== sub.id) {
+    // 2) かぶり：ほかのサブスクに含まれている／音楽を 2 つ払っている
+    const cover = coveredBy(sub);
+    if (cover) {
+      const inc = findPlan(cat, cover).service;
+      all.push({
+        id: `${sub.id}:overlap`,
+        subId: sub.id,
+        kinds: ['overlap'],
+        yearly: cur,
+        title: `${service.short}をやめる`,
+        detail: `${inc?.short ?? 'ほかのサブスク'}に${group === 'music' ? '音楽も' : `${service.short}が`}入っています。${service.short}をやめると年${yen(cur)}浮きます。`,
+        before: cur,
+        after: 0,
+        url: service.url,
+      });
+    } else if (group === 'music') {
+      if (keepMusic && keepMusic.id !== sub.id) {
         const keep = findPlan(cat, keepMusic).service;
         all.push({
           id: `${sub.id}:overlap`,

@@ -4,7 +4,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { nextCharge } from './billing';
 import { yen } from './format';
-import { chargeOf, nameOf } from './pricing';
+import { chargeOf, labelOf } from './pricing';
 import type { Catalog, Sub } from './types';
 
 const MAX = 60;
@@ -66,11 +66,11 @@ export async function rescheduleAll(cat: Catalog, subs: Sub[], hour: number, ena
   const groups = [...byDay.values()].slice(0, MAX);
   for (const g of groups) {
     const total = g.subs.reduce((n, s) => n + chargeOf(cat, s), 0);
-    const names = g.subs.map((s) => nameOf(cat, s));
+    const names = g.subs.map((s) => labelOf(cat, s));
     await Notifications.scheduleNotificationAsync({
       content: {
         title: `明日 ${yen(total)} の引き落とし`,
-        body: names.length === 1 ? `${names[0]}（${yen(total)}）が引き落とされます` : `${names.slice(0, 3).join('・')}${names.length > 3 ? ` ほか${names.length - 3}件` : ''}`,
+        body: names.length === 1 ? `${names[0]} ${yen(total)} が引き落とされます` : `${names.slice(0, 3).join('・')}${names.length > 3 ? ` ほか${names.length - 3}件` : ''}`,
         data: { kind: 'charge', subId: g.subs[0].id },
       },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: g.at },

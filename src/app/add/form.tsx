@@ -10,7 +10,7 @@ import { useFx } from '@/components/Fx';
 import { haptic, Pressy } from '@/components/Pressy';
 import { Chip, Header, Label, Pill, Segmented, ServiceIcon } from '@/components/ui';
 import { mdOf, newId, yen } from '@/lib/format';
-import { CATEGORY_LABEL, CATEGORY_ORDER, VIA_LABEL, chargeOf, cyclesOf, entryFor, findService, isUsd, perYear, viaMatters } from '@/lib/pricing';
+import { CATEGORY_LABEL, CATEGORY_ORDER, VIA_LABEL, chargeOf, cyclesOf, entryFor, findService, isUsd, perYear, viaMatters, yenOf } from '@/lib/pricing';
 import { useStore } from '@/lib/store';
 import { C, R, T, font, shadow } from '@/lib/theme';
 import type { Category, Cycle, Plan, Sub, Via } from '@/lib/types';
@@ -34,9 +34,14 @@ function PlanCard({ plan, on, onPress, usdJpy, index }: { plan: Plan; on: boolea
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={styles.planName}>{plan.name}</Text>
             {plan.requires ? <Pill text={`${REQ_LABEL[plan.requires]}向け`} color={C.greenDeep} /> : null}
+            {month.currency === 'USD' ? (
+              <Text style={styles.planYen}>
+                ${Math.round(month.amount * 1.1 * 100) / 100}（${month.amount}＋税）
+              </Text>
+            ) : null}
           </View>
           <Text style={styles.planPrice}>
-            {month.currency === 'USD' ? `$${month.amount}` : yen(month.amount)}
+            {month.currency === 'USD' ? `約${yen(yenOf(month, usdJpy))}` : yen(month.amount)}
             <Text style={styles.planPer}>/{month.cycle === 'month' ? '月' : '年'}</Text>
           </Text>
           <View style={[styles.radio, on && styles.radioOn]}>{on ? <Animated.View entering={ZoomIn.duration(160)} style={styles.radioDot} /> : null}</View>
@@ -89,6 +94,9 @@ export default function FormScreen() {
   const [name, setName] = useState(editing?.customName ?? '');
   const [amount, setAmount] = useState(editing?.customAmount ? String(editing.customAmount) : '');
   const [category, setCategory] = useState<Category>(editing?.customCategory ?? 'other');
+  const [memo, setMemo] = useState(editing?.memo ?? '');
+  const [actual, setActual] = useState(editing?.actualAmount ? String(editing.actualAmount) : '');
+  const [actualOpen, setActualOpen] = useState(!!editing?.actualAmount);
 
   const plan = service?.plans.find((p) => p.id === planId);
   const cycles = plan ? cyclesOf(plan) : (['month', 'year'] as Cycle[]);
@@ -108,6 +116,8 @@ export default function FormScreen() {
     customName: isCustom ? name.trim() : undefined,
     customAmount: isCustom ? Number(amount.replace(/[^\d]/g, '')) || 0 : undefined,
     customCategory: isCustom ? category : undefined,
+    memo: memo.trim() || undefined,
+    actualAmount: !isCustom && Number(actual) > 0 ? Number(actual) : undefined,
     knownAmount: 0,
     createdAt: editing?.createdAt ?? new Date().toISOString(),
   };
@@ -177,7 +187,9 @@ export default function FormScreen() {
                 <PlanCard key={p.id} plan={p} index={i} on={p.id === planId} usdJpy={catalog.usdJpy} onPress={() => setPlanId(p.id)} />
               ))}
             </View>
-            {isUsd(plan) ? <Text style={styles.hint}>ドルの料金は 1ドル={catalog.usdJpy}円 の目安で計算します。App Store で払うと円の別の値段になることがあります。</Text> : null}
+            {isUsd(plan) ? (
+              <Text style={styles.hint}>ドルの料金は、消費税10%を足して 1ドル={catalog.usdJpy}円 の目安で計算します。カードの明細と違うときは、下の「実際の引き落とし額」に入れてください。</Text>
+            ) : null}
           </>
         )}
 
@@ -207,6 +219,16 @@ export default function FormScreen() {
           </Animated.View>
         ) : null}
 
+        <Label style={{ marginTop: 22 }}>メモ（なくてもよい）</Label>
+        <TextInput
+          value={memo}
+          onChangeText={setMemo}
+          placeholder={service?.id === 'twitch' ? '例：チャンネル名' : '例：家族の分、仕事用'}
+          placeholderTextColor={C.faint}
+          style={styles.input}
+          maxLength={20}
+        />
+
         <Label style={{ marginTop: 22 }}>引き落とし日</Label>
         <DayGrid
           value={day}
@@ -216,6 +238,27 @@ export default function FormScreen() {
           }}
         />
         {day >= 29 ? <Text style={styles.hint}>その日がない月は、月末に引き落とされるとして数えます。</Text> : null}
+
+        {!isCustom ? (
+          actualOpen ? (
+            <Animated.View entering={FadeInDown.duration(T.in)}>
+              <Label style={{ marginTop: 22 }}>実際の引き落とし額（円・{cycle === 'month' ? '1か月' : '1年'}分）</Label>
+              <TextInput
+                value={actual}
+                onChangeText={(t) => setActual(t.replace(/[^\d]/g, '').slice(0, 7))}
+                placeholder={`料金表では ${(plan ? chargeOf(catalog, { ...draft, actualAmount: undefined }) : 0).toLocaleString('ja-JP')}`}
+                placeholderTextColor={C.faint}
+                keyboardType="number-pad"
+                style={styles.input}
+              />
+              <Text style={styles.hint}>カードの明細の金額を入れると、合計・カレンダー・見直しにこの額を使います。空にすると料金表の値段に戻ります。</Text>
+            </Animated.View>
+          ) : (
+            <Pressy style={styles.actualLink} hapticKind="light" onPress={() => setActualOpen(true)}>
+              <Text style={styles.actualLinkText}>明細の金額と違うときは、実際の額を入れる</Text>
+            </Pressy>
+          )
+        ) : null}
       </ScrollView>
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 12 }]}>
@@ -242,6 +285,7 @@ const styles = StyleSheet.create({
   planName: { fontSize: 15, fontWeight: '800', color: C.ink },
   planPrice: { fontSize: 16, fontWeight: '900', color: C.ink },
   planPer: { fontSize: 11, fontWeight: '600', color: C.sub },
+  planYen: { fontSize: 12, fontWeight: '700', color: C.sub },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   radioOn: { borderColor: C.green },
   radioDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: C.green },
@@ -252,6 +296,8 @@ const styles = StyleSheet.create({
   dayCell: { width: '12.4%', aspectRatio: 1, borderRadius: 12, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line },
   dayOn: { backgroundColor: C.green, borderColor: C.green },
   dayText: { fontSize: 14, fontWeight: '800', color: C.ink },
+  actualLink: { alignSelf: 'flex-start', marginTop: 18, paddingVertical: 8, paddingHorizontal: 4 },
+  actualLinkText: { fontSize: 13, fontWeight: '800', color: C.green, textDecorationLine: 'underline' },
   bottom: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingTop: 12, backgroundColor: C.card, borderTopLeftRadius: R.lg, borderTopRightRadius: R.lg, ...shadow, shadowOffset: { width: 0, height: -4 } },
   sumLabel: { fontSize: 11, fontWeight: '700', color: C.sub },
   sum: { fontSize: 24, fontWeight: '900', color: C.ink },

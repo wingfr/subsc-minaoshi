@@ -119,6 +119,7 @@ export default function ReviewScreen() {
                     s={s}
                     index={i}
                     name={nameOf(catalog, sub)}
+                    memo={sub.memo}
                     color={colorOf(catalog, sub)}
                     locked={!isPremium && i >= FREE_VISIBLE_SAVINGS}
                     onUnlock={() => openPaywall('review')}
@@ -140,7 +141,7 @@ export default function ReviewScreen() {
                   <Text style={styles.note}>上の案と同じサブスクへの、別のやり方です（合計には入っていません）</Text>
                   {review.others.map((s, i) => {
                     const sub = subOf(s.subId);
-                    return <SavingCard key={s.id} s={s} index={i + review.best.length} name={nameOf(catalog, sub)} color={colorOf(catalog, sub)} compact />;
+                    return <SavingCard key={s.id} s={s} index={i + review.best.length} name={nameOf(catalog, sub)} memo={sub.memo} color={colorOf(catalog, sub)} compact />;
                   })}
                 </>
               ) : null}
@@ -164,7 +165,7 @@ export default function ReviewScreen() {
           ) : null}
 
           <Text style={[styles.note, { marginTop: 20, textAlign: 'center' }]}>
-            金額は料金表（{mdOf(catalog.updatedAt)}確認）をもとにした目安です。{'\n'}ドルの料金は 1ドル={catalog.usdJpy}円 で計算しています。{'\n'}乗り換えや変更は、各サービスの公式ページで行ってください。
+            金額は料金表（{mdOf(catalog.updatedAt)}確認）をもとにした目安です。{'\n'}ドルの料金は消費税10%を足し、1ドル={catalog.usdJpy}円 で計算しています。{'\n'}乗り換えや変更は、各サービスの公式ページで行ってください。
           </Text>
         </>
       )}

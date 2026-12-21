@@ -16,7 +16,7 @@ import { daysUntil, nextCharge } from '@/lib/billing';
 import { FREE_VISIBLE_SAVINGS } from '@/lib/config';
 import { WEEK, mdOf, whenText, yen } from '@/lib/format';
 import { usePremium } from '@/lib/premium';
-import { CATEGORY_LABEL, VIA_LABEL, annualOf, categoryOf, chargeOf, colorOf, findService, nameOf, planNameOf } from '@/lib/pricing';
+import { CATEGORY_LABEL, VIA_LABEL, annualOf, categoryOf, chargeOf, colorOf, findService, labelOf, nameOf, planNameOf } from '@/lib/pricing';
 import { openReport } from '@/lib/report';
 import { useStore } from '@/lib/store';
 import { C, R, T, font, shadow } from '@/lib/theme';
@@ -48,6 +48,7 @@ export default function SubDetail() {
   }
 
   const name = nameOf(catalog, sub);
+  const label = labelOf(catalog, sub);
   const service = findService(catalog, sub.serviceId);
   const charge = chargeOf(catalog, sub);
   const now = new Date();
@@ -59,7 +60,7 @@ export default function SubDetail() {
 
   const remove = () => {
     haptic('warning');
-    Alert.alert(`${name}を消しますか？`, 'カレンダーと合計からも消えます', [
+    Alert.alert(`${label}を消しますか？`, 'カレンダーと合計からも消えます', [
       { text: 'やめる', style: 'cancel' },
       {
         text: '消す',
@@ -68,7 +69,7 @@ export default function SubDetail() {
           const index = subs.findIndex((s) => s.id === sub.id);
           removeSub(sub.id);
           router.back();
-          fx.toast(`${name}を消しました`, { icon: 'trash', action: { label: '元に戻す', onPress: () => restoreSub(sub, index) } });
+          fx.toast(`${label}を消しました`, { icon: 'trash', action: { label: '元に戻す', onPress: () => restoreSub(sub, index) } });
         },
       },
     ]);
@@ -77,7 +78,7 @@ export default function SubDetail() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Header
-        title={name}
+        title={label}
         right={
           <Pressy hapticKind="light" onPress={() => router.push({ pathname: '/add/form', params: { edit: sub.id } })} accessibilityLabel="変更">
             <Text style={styles.edit}>変更</Text>
@@ -87,6 +88,7 @@ export default function SubDetail() {
       <ScrollView contentContainerStyle={[styles.wrap, { paddingBottom: insets.bottom + 30 }]} showsVerticalScrollIndicator={false}>
         <Animated.View entering={FadeInDown.duration(T.in)} style={styles.top}>
           <ServiceIcon name={name} color={colorOf(catalog, sub)} category={categoryOf(catalog, sub)} size={64} />
+          {sub.memo ? <Text style={styles.memo}>{sub.memo}</Text> : null}
           <Text style={styles.plan}>{planNameOf(catalog, sub)}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
             <CountUp value={charge} style={styles.amount} duration={600} />
@@ -110,6 +112,7 @@ export default function SubDetail() {
 
         <Card delay={100} style={{ marginTop: 12, paddingVertical: 6 }}>
           <Info label="払い方" value={VIA_LABEL[sub.via]} />
+          {sub.actualAmount ? <Info label="金額" value="明細の額（自分で入力）" /> : null}
           <Info label="周期" value={sub.cycle === 'month' ? `毎月 ${sub.billingDay}日` : `毎年 ${sub.billingMonth}月${sub.billingDay}日`} />
           <Info label="カテゴリ" value={CATEGORY_LABEL[categoryOf(catalog, sub)]} />
           <Info label="登録した日" value={mdOf(sub.createdAt.slice(0, 10))} />
@@ -120,7 +123,7 @@ export default function SubDetail() {
             <SectionTitle delay={140}>このサブスクの見直し</SectionTitle>
             {mine.length ? (
               mine.map((s, i) => (
-                <SavingCard key={s.id} s={s} index={i} name={name} color={colorOf(catalog, sub)} locked={!isPremium && !freeIds.has(s.id)} onUnlock={() => openPaywall('review')} />
+                <SavingCard key={s.id} s={s} index={i} name={name} memo={sub.memo} color={colorOf(catalog, sub)} locked={!isPremium && !freeIds.has(s.id)} onUnlock={() => openPaywall('review')} />
               ))
             ) : (
               <Card delay={160}>
@@ -155,6 +158,7 @@ const styles = StyleSheet.create({
   edit: { fontSize: 15, fontWeight: '800', color: C.green },
   top: { alignItems: 'center', gap: 4, marginTop: 4, marginBottom: 18 },
   plan: { fontSize: 13, color: C.sub, fontWeight: '700', marginTop: 8 },
+  memo: { fontSize: 14, color: C.green, fontWeight: '800', marginTop: 8, marginBottom: -6 },
   amount: { ...font.hero, color: C.ink },
   per: { fontSize: 15, fontWeight: '700', color: C.sub, marginLeft: 2 },
   year: { fontSize: 13, fontWeight: '800', color: C.green },
