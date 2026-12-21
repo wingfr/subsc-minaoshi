@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-21",
+  "usdJpy": 155,
+  "services": [
+    {
+      "id": "spotify",
+      "name": "Spotify Premium",
+      "short": "Spotify",
+      "category": "music",
+      "swapGroup": "music",
+      "color": "#1DB954",
+      "url": "https://spotify.com/jp/premium/",
+      "checkedAt": "2026-12-21",
+      "source": "official",
+      "plans": [
+        { "id": "individual", "name": "Standard（個人）", "tier": "individual", "prices": [{ "via": "any", "cycle": "month", "amount": 1080 }] },
+        { "id": "student", "name": "学生", "tier": "individual", "requires": "univ", "prices": [{ "via": "any", "cycle": "month", "amount": 580 }] },
+        { "id": "duo", "name": "Duo（2人）", "tier": "duo", "seats": 2, "prices": [{ "via": "any", "cycle": "month", "amount": 1480 }] },
+        { "id": "family", "name": "Family（6人まで）", "tier": "family", "seats": 6, "prices": [{ "via": "any", "cycle": "month", "amount": 1880 }] }
+      ]
+    },
+    {
+      "id": "apple-music",
+      "name": "Apple Music",
+      "short": "Apple Music",
+      "category": "music",
+      "swapGroup": "music",
+      "color": "#FA2D48",
+      "url": "https://www.apple.com/jp/apple-music/",
+      "checkedAt": "2026-12-21",
+      "source": "official",
+      "plans": [
+        { "id": "individual", "name": "個人", "tier": "individual", "prices": [{ "via": "any", "cycle": "month", "amount": 1180 }] },
+        { "id": "student", "name": "学生", "tier": "individual", "requires": "univ", "prices": [{ "via": "any", "cycle": "month", "amount": 680 }] },
+        { "id": "family", "name": "ファミリー（6人まで）", "tier": "family", "seats": 6, "prices": [{ "via": "any", "cycle": "month", "amount": 1980 }] }
+      ]
+    },
+    {
+      "id": "line-music",
+      "name": "LINE MUSIC",
+      "short": "LINE MUSIC",
+      "category": "music",
+      "swapGroup": "music",
+      "color": "#06C755",
+      "url": "https://music.line.me/",
+      "checkedAt": "2026-12-21",
+      "source": "news",
+      "plans": [
+        {
+          "id": "individual",
+          "name": "一般",
+          "tier": "individual",
+          "prices": [
+            { "via": "app", "cycle": "month", "amount": 1080 },
+            { "via": "web", "cycle": "month", "amount": 980, "note": "LINE STORE で払う場合" },
+            { "via": "app", "cycle": "year", "amount": 10800 },
+            { "via": "web", "cycle": "year", "amount": 9600, "note": "LINE STORE で払う場合" }
+          ]
+        },
+        {
+          "id": "student",
+          "name": "学生",
+          "tier": "individual",
+          "requires": "univ",
+          "prices": [
+            { "via": "app", "cycle": "month", "amount": 580 },
+            { "via": "web", "cycle": "month", "amount": 480, "note": "LINE STORE で払う場合" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube Premium",
+      "short": "YouTube",
+      "category": "video",
+      "color": "#FF0033",
+      "url": "https://www.youtube.com/premium",
+      "checkedAt": "2026-12-21",
+      "source": "news",
+      "plans": [
+        { "id": "individual", "name": "Premium（個人）", "tier": "individual", "includes": ["music"], "prices": [{ "via": "any", "cycle": "month", "amount": 1280 }] },
+        { "id": "student", "name": "Premium 学生", "tier": "individual", "requires": "univ", "includes": ["music"], "prices": [{ "via": "any", "cycle": "month", "amount": 780 }] },
+        { "id": "family", "name": "Premium ファミリー", "tier": "family", "seats": 6, "includes": ["music"], "prices": [{ "via": "any", "cycle": "month", "amount": 2280 }] },
+        { "id": "lite", "name": "Premium Lite（音楽なし）", "tier": "lite", "prices": [{ "via": "any", "cycle": "month", "amount": 780 }] },
+        { "id": "music", "name": "YouTube Music Premium", "tier": "individual", "swapGroup": "music", "category": "music", "prices": [{ "via": "any", "cycle": "month", "amount": 1080 }] }
+      ]
+    },
+    {
+      "id": "amazon-music",
+      "name": "Amazon Music Unlimited",
+      "short": "Amazon Music",
+      "category": "music",
+      "swapGroup": "music",
+      "color": "#25D1DA",
+      "url": "https://www.amazon.co.jp/music/unlimited",
+      "checkedAt": "2026-12-21",
+      "source": "news",
+      "plans": [
+        { "id": "individual", "name": "個人", "tier": "individual", "prices": [{ "via": "any", "cycle": "month", "amount": 1180 }] },
+        {
+          "id": "prime",
+          "name": "個人（プライム会員）",
+          "tier": "individual",
+          "requires": "prime",
+          "prices": [
+            { "via": "any", "cycle": "month", "amount": 1080 },
+            { "via": "any", "cycle": "year", "amount": 10800 }
+          ]
+        },
+        { "id": "student", "name": "学生", "tier": "individual", "requires": "univ", "prices": [{ "via": "any", "cycle": "month", "amount": 580 }] },
+        { "id": "family", "name": "ファミリー", "tier": "family", "seats": 6, "prices": [{ "via": "any", "cycle": "month", "amount": 1980 }] },
+        { "id": "one-device", "name": "1台限定", "tier": "lite", "prices": [{ "via": "any", "cycle": "month", "amount": 580 }] }
+      ]
+    },
+    {
+      "id": "amazon-prime",
+      "name": "Amazonプライム",
+      "short": "プライム",
+      "category": "shopping",
+      "color": "#1A98FF",
+      "url": "https://www.amazon.co.jp/prime",
+      "checkedAt": "2026-12-21",
+      "source": "news",
+      "plans": [
+        {
+          "id": "individual",
+          "name": "プライム",
+          "tier": "individual",
+          "prices": [
+            { "via": "any", "cycle": "month", "amount": 600 },
+            { "via": "any", "cycle": "year", "amount": 5900 }
+          ]
+        },
+        {
+          "id": "student",
+          "name": "Prime Student",
+          "tier": "individual",
+          "requires": "univ",
+          "prices": [
+            { "via": "any", "cycle": "month", "amount": 300 },
+            { "via": "any", "cycle": "year", "amount": 2950 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "short": "Netflix",
+      "category": "video",
+      "color": "#E50914",
+      "url": "https://help.netflix.com/ja/node/24926",
+      "checkedAt": "2026-12-21",
+      "source": "news",
+      "plans": [
+        { "id": "ads", "name": "広告つきスタンダード", "tier": "ads", "prices": [{ "via": "any", "cycle": "month", "amount": 990 }] },
+        { "id": "standard", "name": "スタンダード", "tier": "standard", "prices": [{ "via": "any", "cycle": "month", "amount": 1790 }] },
+        { "id": "premium", "name": "プレミアム", "tier": "premium", "prices": [{ "via": "any", "cycle": "month", "amount": 2590 }] }
+      ]
+    },
+    {
+      "id": "disney-plus",
+      "name": "Disney+",
+      "short": "Disney+",
+      "category": "video",
+      "color": "#113CCF",
+      "url": "https://www.disneyplus.com/ja-jp",
+      "checkedAt": "2026-12-21",
+      "source": "news",
+      "plans": [
+        {
+          "id": "standard",
+          "name": "スタンダード",
+          "tier": "standard",
+          "prices": [
+            { "via": "any", "cycle": "month", "amount": 1250 },
+            { "via": "any", "cycle": "year", "amount": 12500 }
+          ]
+        },
+        {
+          "id": "premium",
+          "name": "プレミアム",
+          "tier": "premium",
+          "prices": [
+            { "via": "any", "cycle": "month", "amount": 1670 },
+            { "via": "web", "cycle": "year", "amount": 16700 },
+            { "via": "app", "cycle": "year", "amount": 16800 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "short": "ChatGPT",
+      "category": "ai",
+      "swapGroup": "ai",
+      "color": "#10A37F",
+      "url": "https://chatgpt.com/ja/pricing",
+      "checkedAt": "2026-12-21",
+      "source": "official",
+      "plans": [
+        { "id": "go", "name": "Go", "tier": "ai-light", "prices": [{ "via": "web", "cycle": "month", "amount": 8, "currency": "USD" }] },
+        { "id": "plus", "name": "Plus", "tier": "ai-plus", "prices": [{ "via": "web", "cycle": "month", "amount": 20, "currency": "USD" }] },
+        { "id": "pro", "name": "Pro", "tier": "ai-pro", "prices": [{ "via": "web", "cycle": "month", "amount": 100, "currency": "USD" }] }
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "short": "Claude",
+      "category": "ai",
+      "swapGroup": "ai",
+      "color": "#D97757",
+      "url": "https://claude.com/pricing",
+      "checkedAt": "2026-12-21",
+      "source": "official",
+      "plans": [
+        {
+          "id": "pro",
+          "name": "Pro",
+          "tier": "ai-plus",
+          "prices": [
+            { "via": "web", "cycle": "month", "amount": 20, "currency": "USD" },
+            { "via": "web", "cycle": "year", "amount": 200, "currency": "USD" }
+          ]
+        },
+        { "id": "max", "name": "Max", "tier": "ai-pro", "prices": [{ "via": "web", "cycle": "month", "amount": 100, "currency": "USD" }] }
+      ]
+    },
+    {
+      "id": "google-ai",
+      "name": "Google AI",
+      "short": "Google AI",
+      "category": "ai",
+      "swapGroup": "ai",
+      "color": "#4285F4",
+      "url": "https://one.google.com/intl/ja_jp/about/google-ai-plans/",
+      "checkedAt": "2026-12-21",
+      "source": "official",
+      "plans": [
+        { "id": "plus", "name": "AI Plus", "tier": "ai-light", "prices": [{ "via": "any", "cycle": "month", "amount": 725 }] },
+        { "id": "pro", "name": "AI Pro", "tier": "ai-plus", "prices": [{ "via": "any", "cycle": "month", "amount": 2900 }] },
+        { "id": "pro-student", "name": "AI Pro（学生 75%オフ）", "tier": "ai-plus", "requires": "univ", "prices": [{ "via": "any", "cycle": "month", "amount": 725 }] }
+      ]
+    }
+  ],
+  "promos": [
+    {
+      "id": "google-ai-plus-univ-2026",
+      "serviceId": "google-ai",
+      "planId": "plus",
+      "requires": "univ_young",
+      "until": "2026-12-31",
+      "freeMonths": 12,
+      "title": "Google AI Plus が1年無料",
+      "detail": "18〜24歳の大学生は、AI Plus が1年無料になります。申し込みは12月31日まで。",
+      "url": "https://one.google.com/intl/ja_jp/about/google-ai-plans/"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "うかす",
+    "slug": "subsc-minaoshi",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "ukasu",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.erukusu.subscminaoshi",
+      "appleTeamId": "87DPLXXMQ4",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.erukusu.subscminaoshi",
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/icon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#F6FAF8"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#13A07A"
+        }
+      ],
+      "expo-background-task",
+      "expo-localization"
+    ],
+    "experiments": {
+      "typedRoutes": false,
+      "reactCompiler": false
+    },
+    "owner": "erukusu",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "272ae2a9-04a9-4fb1-ad35-ae634eccd1fa"
+      }
+    }
+  }
+}

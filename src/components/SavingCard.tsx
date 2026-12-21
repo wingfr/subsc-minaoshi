@@ -1,0 +1,142 @@
+import { Ionicons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
+import * as WebBrowser from 'expo-web-browser';
+import React, { useEffect } from 'react';
+import { Platform, StyleSheet, Text, View } from 'react-native';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { mdOf, yen } from '@/lib/format';
+import { KIND_LABEL } from '@/lib/savings';
+import { C, R, T, shadow } from '@/lib/theme';
+import type { Saving, SavingKind } from '@/lib/types';
+import { Pressy } from './Pressy';
+import { Pill, ServiceIcon } from './ui';
+
+export const KIND_COLOR: Record<SavingKind, [string, string]> = {
+  student: ['#2F7FE0', '#E3EEFC'],
+  via: ['#0A7F60', '#E2F5EE'],
+  annual: ['#7A5BD6', '#EEE8FB'],
+  overlap: ['#D4567A', '#FCE6EC'],
+  switch: ['#C07A10', '#FFF1D6'],
+  promo: ['#D9480F', '#FFE8DC'],
+};
+
+/** 今の年額と、変えたあとの年額を 2 本の棒で。あとの棒が縮んでいく */
+function BeforeAfter({ before, after, delay }: { before: number; after: number; delay: number }) {
+  const p = useSharedValue(1);
+  useEffect(() => {
+    p.value = withDelay(delay + 250, withTiming(before > 0 ? after / before : 0, { duration: 700, easing: Easing.out(Easing.cubic) }));
+  }, [before, after, delay, p]);
+  const a = useAnimatedStyle(() => ({ width: `${p.value * 100}%` }));
+  return (
+    <View style={styles.ba}>
+      <View style={styles.baRow}>
+        <Text style={styles.baLabel}>今</Text>
+        <View style={styles.baTrack}>
+          <View style={[styles.baFill, { width: '100%', backgroundColor: C.faint }]} />
+        </View>
+        <Text style={styles.baNum}>{yen(before)}</Text>
+      </View>
+      <View style={styles.baRow}>
+        <Text style={[styles.baLabel, { color: C.green }]}>後</Text>
+        <View style={styles.baTrack}>
+          <Animated.View style={[styles.baFill, { backgroundColor: C.green }, a]} />
+        </View>
+        <Text style={[styles.baNum, { color: C.greenDeep }]}>{yen(after)}</Text>
+      </View>
+    </View>
+  );
+}
+
+export function SavingCard({
+  s,
+  name,
+  color,
+  index,
+  locked,
+  onUnlock,
+  compact,
+}: {
+  s: Saving;
+  name: string;
+  color?: string;
+  index: number;
+  locked?: boolean;
+  onUnlock?: () => void;
+  compact?: boolean;
+}) {
+  const delay = Math.min(index, 8) * T.stagger + 80;
+  const body = (
+    <View style={styles.inner}>
+      <View style={styles.top}>
+        <ServiceIcon name={name} color={color} size={38} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <View style={styles.pills}>
+            {s.kinds.map((k) => (
+              <Pill key={k} text={KIND_LABEL[k]} color={KIND_COLOR[k][0]} bg={KIND_COLOR[k][1]} />
+            ))}
+            {s.until ? <Pill text={`${mdOf(s.until)}まで`} color={KIND_COLOR.promo[0]} bg={KIND_COLOR.promo[1]} /> : null}
+          </View>
+          <Text style={styles.title} numberOfLines={2}>
+            {locked ? 'プレミアムで見られます' : s.title}
+          </Text>
+        </View>
+        <View style={styles.amountBox}>
+          <Text style={styles.amountLabel}>年</Text>
+          <Text style={styles.amount}>{locked ? '¥—' : `+${yen(s.yearly)}`}</Text>
+        </View>
+      </View>
+      {!compact ? (
+        <>
+          <Text style={styles.detail}>{locked ? 'どのサービスを、どう変えると浮くかが分かります。登録の内容から計算しています。' : s.detail}</Text>
+          {!locked ? <BeforeAfter before={s.before} after={s.after} delay={delay} /> : null}
+          {!locked && s.url ? (
+            <Pressy style={styles.link} hapticKind="light" onPress={() => WebBrowser.openBrowserAsync(s.url!)}>
+              <Text style={styles.linkText}>公式ページで確かめる</Text>
+              <Ionicons name="open-outline" size={15} color={C.greenDeep} />
+            </Pressy>
+          ) : null}
+        </>
+      ) : null}
+    </View>
+  );
+
+  return (
+    <Animated.View entering={FadeInDown.delay(delay).duration(T.in)} style={styles.card}>
+      {body}
+      {locked ? (
+        <Pressy style={StyleSheet.absoluteFill} hapticKind="medium" onPress={onUnlock} accessibilityLabel="プレミアムで見る">
+          {Platform.OS === 'ios' ? <BlurView intensity={18} tint="light" style={StyleSheet.absoluteFill} /> : null}
+          <View style={[StyleSheet.absoluteFill, styles.veil]}>
+            <View style={styles.lock}>
+              <Ionicons name="lock-closed" size={15} color="#fff" />
+              <Text style={styles.lockText}>プレミアムで見る</Text>
+            </View>
+          </View>
+        </Pressy>
+      ) : null}
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: C.card, borderRadius: R.lg, marginBottom: 12, overflow: 'hidden', ...shadow },
+  inner: { padding: 16, gap: 12 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  pills: { flexDirection: 'row', gap: 5, flexWrap: 'wrap' },
+  title: { fontSize: 15, fontWeight: '800', color: C.ink },
+  amountBox: { alignItems: 'flex-end' },
+  amountLabel: { fontSize: 10, fontWeight: '700', color: C.sub },
+  amount: { fontSize: 19, fontWeight: '900', color: C.greenDeep },
+  detail: { fontSize: 13, color: C.sub, lineHeight: 20 },
+  ba: { gap: 6 },
+  baRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  baLabel: { width: 16, fontSize: 11, fontWeight: '800', color: C.faint },
+  baTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: C.bgDeep, overflow: 'hidden' },
+  baFill: { height: 8, borderRadius: 4 },
+  baNum: { width: 76, textAlign: 'right', fontSize: 12, fontWeight: '800', color: C.sub },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.greenPale },
+  linkText: { fontSize: 13, fontWeight: '800', color: C.greenDeep },
+  veil: { backgroundColor: 'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
+  lock: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.ink, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999 },
+  lockText: { color: '#fff', fontSize: 13, fontWeight: '800' },
+});
