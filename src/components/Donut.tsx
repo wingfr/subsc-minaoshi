@@ -11,13 +11,13 @@ type Seg = { key: string; value: number; color: string };
 /**
  * 1 色ぶんの弧。p（0→1）が自分の番まで来たら、自分の始まりの位置から右回りに伸びる。
  * 線の長さは strokeDashoffset だけで変える（strokeDasharray は [円周, 円周] で固定）。
- * 自分の番が来るまでは opacity 0 にして、端の丸（長さ 0 でも点が出る）も見せない。
+ * 端は平ら（butt）で、色と色のあいだにすき間を空けない。自分の番が来るまでは opacity 0 で隠す。
  */
 function Arc({ seg, start, total, r, stroke, p, size }: { seg: Seg; start: number; total: number; r: number; stroke: number; p: SharedValue<number>; size: number }) {
   const circ = 2 * Math.PI * r;
-  // 色と色のあいだのすき間（端が丸いぶん、線の太さくらい空ける）。1 色だけなら空けない
-  const gap = total > seg.value ? Math.min(stroke, (seg.value / total) * circ * 0.5) : 0;
-  const full = Math.max(0, (seg.value / total) * circ - gap);
+  // つなぎ目に細い線（下地の色）が見えないよう、次の色の下へ少しだけ重ねる。1 色だけなら円周ちょうど
+  const overlap = total > seg.value ? 0.8 : 0;
+  const full = (seg.value / total) * circ + overlap;
   const props = useAnimatedProps(() => {
     const drawn = Math.max(0, Math.min(seg.value, p.value * total - start));
     const len = (drawn / seg.value) * full;
@@ -30,15 +30,14 @@ function Arc({ seg, start, total, r, stroke, p, size }: { seg: Seg; start: numbe
       r={r}
       stroke={seg.color}
       strokeWidth={stroke}
-      strokeLinecap="round"
+      strokeLinecap="butt"
       fill="none"
       strokeDasharray={[circ, circ]}
       // 最初の 1 枚目から隠しておく（アニメの値が届く前に、全部の色が描かれないように）
       strokeDashoffset={circ}
       opacity={0}
       animatedProps={props}
-      // 端の丸の半分だけ先から始めると、すき間が左右で同じになる
-      rotation={-90 + (start / total) * 360 + (gap / 2 / circ) * 360}
+      rotation={-90 + (start / total) * 360}
       origin={`${size / 2}, ${size / 2}`}
     />
   );
