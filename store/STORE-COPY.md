@@ -38,3 +38,15 @@
 
 ---
 記載のサービス名は各社の商標です。このアプリは各社と提携・公認の関係にありません。料金は公式ページなどをもとにした目安です。
+
+## App Store Connect に入れる URL
+
+- サポート URL: https://wingfr.github.io/subsc-minaoshi/support.html
+- プライバシーポリシー URL: https://wingfr.github.io/subsc-minaoshi/privacy.html
+- 利用規約（説明文の最後か、App Store Connect の「使用許諾契約（EULA）」に）: https://wingfr.github.io/subsc-minaoshi/terms.html
+
+## App のプライバシー（栄養表示）の答え方の目安
+
+- 登録したサブスク・質問の答えは端末の外に出ないので「収集」にあたらない
+- RevenueCat が購入の確認に使う匿名の識別子と購入の状態がある。答える前に RevenueCat の「Apple App Privacy」の説明（購入履歴・ユーザ ID）を見て合わせる
+- トラッキング：しない／広告：なし／分析ツール：なし
