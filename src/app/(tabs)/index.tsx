@@ -82,7 +82,7 @@ export default function Home() {
                     <Text style={styles.heroSub}>年 {yen(yearly)}</Text>
                   </View>
                 </View>
-                <Donut data={byCat} size={104} stroke={12}>
+                <Donut data={byCat} size={104} stroke={12} track="rgba(255,255,255,0.22)">
                   <Text style={styles.donutNum}>{subs.length}</Text>
                   <Text style={styles.donutLabel}>件</Text>
                 </Donut>
