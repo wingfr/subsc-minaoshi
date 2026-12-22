@@ -5,6 +5,7 @@
 // 料金表（docs/prices.json）は書きかえない。人が公式ページで確かめてから直す。
 import fs from 'node:fs';
 import path from 'node:path';
+import { robotsAllows } from './robots.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..');
 const catalog = JSON.parse(fs.readFileSync(path.join(root, 'docs/prices.json'), 'utf8'));
@@ -33,9 +34,22 @@ function pricesIn(html) {
 const next = {};
 const changes = [];
 const failed = [];
+const manual = [];
+const HEADERS = { 'User-Agent': 'price-check (weekly, personal app)', 'Accept-Language': 'ja-JP,ja' };
 for (const s of catalog.services) {
+  // 利用規約や robots.txt で禁止されているサイト・読めないサイトは、取りにいかずに「手で確かめる」へ
+  if (s.check === 'manual') {
+    if (prev[s.id]) next[s.id] = prev[s.id];
+    manual.push(`- ${s.name}（${s.url}）: ${s.checkNote ?? '手で確かめる'}`);
+    continue;
+  }
+  if (!(await robotsAllows(s.url, HEADERS))) {
+    if (prev[s.id]) next[s.id] = prev[s.id];
+    manual.push(`- ${s.name}（${s.url}）: robots.txt で禁止されている（料金表に check: "manual" を書いておく）`);
+    continue;
+  }
   try {
-    const res = await fetch(s.url, { headers: { 'User-Agent': 'price-check (weekly, personal app)', 'Accept-Language': 'ja-JP,ja' }, redirect: 'follow' });
+    const res = await fetch(s.url, { headers: HEADERS, redirect: 'follow' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const got = pricesIn(await res.text());
     if (got.length === 0) throw new Error('値段が見つからない（JavaScript で描くページかもしれない）');
@@ -62,6 +76,7 @@ fs.writeFileSync(snapPath, JSON.stringify(next, null, 2) + '\n');
 let md = '';
 if (changes.length) md += `## 値段が変わったかもしれないページ\n\n公式ページで確かめて、docs/prices.json と assets/prices.json の金額と確認日（checkedAt）を直してください。\n\n${changes.join('\n')}\n`;
 if (failed.length) md += `\n## 自動で取れなかったページ（月 1 回、手で確かめる）\n\n${failed.join('\n')}\n`;
+if (manual.length) md += `\n## 自動では取りにいかないページ（月 1 回、手で確かめる）\n\n${manual.join('\n')}\n`;
 fs.writeFileSync(path.join(root, 'changes.md'), md);
 console.log(md || '変化なし');
 // GitHub Actions に、Issue を作るかどうかを伝える

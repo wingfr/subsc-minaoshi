@@ -258,7 +258,9 @@
             }
           ]
         }
-      ]
+      ],
+      "check": "manual",
+      "checkNote": "Amazon の利用規約でロボットによる取得が禁止されている"
     },
     {
       "id": "youtube",
@@ -343,7 +345,9 @@
             }
           ]
         }
-      ]
+      ],
+      "check": "manual",
+      "checkNote": "値段が JavaScript で描かれていて読めない"
     },
     {
       "id": "netflix",
@@ -442,7 +446,9 @@
             }
           ]
         }
-      ]
+      ],
+      "check": "manual",
+      "checkNote": "robots.txt で禁止されている"
     },
     {
       "id": "u-next",
@@ -502,7 +508,9 @@
             }
           ]
         }
-      ]
+      ],
+      "check": "manual",
+      "checkNote": "robots.txt で禁止されている"
     },
     {
       "id": "apple-tv",
@@ -658,7 +666,9 @@
             }
           ]
         }
-      ]
+      ],
+      "check": "manual",
+      "checkNote": "値段が JavaScript で描かれていて読めない"
     },
     {
       "id": "chatgpt",
@@ -713,7 +723,9 @@
             }
           ]
         }
-      ]
+      ],
+      "check": "manual",
+      "checkNote": "値段が JavaScript で描かれていて読めない"
     },
     {
       "id": "claude",
@@ -811,7 +823,9 @@
             }
           ]
         }
-      ]
+      ],
+      "check": "manual",
+      "checkNote": "見る国によってドルと円の表示が入れかわり、自動では確かめられない"
     },
     {
       "id": "amazon-prime",
@@ -858,7 +872,9 @@
             }
           ]
         }
-      ]
+      ],
+      "check": "manual",
+      "checkNote": "Amazon の利用規約でロボットによる取得が禁止されている"
     },
     {
       "id": "apple-arcade",
@@ -954,7 +970,9 @@
             }
           ]
         }
-      ]
+      ],
+      "check": "manual",
+      "checkNote": "値段が画像の中にあり、日本の外からは読めない"
     },
     {
       "id": "icloud",
@@ -1100,7 +1118,9 @@
             }
           ]
         }
-      ]
+      ],
+      "check": "manual",
+      "checkNote": "見る国によってドルと円の表示が入れかわり、自動では確かめられない"
     },
     {
       "id": "microsoft-365",
@@ -1183,7 +1203,9 @@
             }
           ]
         }
-      ]
+      ],
+      "check": "manual",
+      "checkNote": "自動の取得を断られる（HTTP 403）"
     },
     {
       "id": "canva",
@@ -1207,7 +1229,9 @@
             }
           ]
         }
-      ]
+      ],
+      "check": "manual",
+      "checkNote": "自動の取得を断られる（HTTP 403）"
     },
     {
       "id": "audible",
@@ -1243,7 +1267,9 @@
             }
           ]
         }
-      ]
+      ],
+      "check": "manual",
+      "checkNote": "Amazon の利用規約でロボットによる取得が禁止されている"
     },
     {
       "id": "line-stamp",

@@ -14,7 +14,7 @@ import { Pressy } from '@/components/Pressy';
 import { STUDENT_OPTS } from '@/components/Questions';
 import { SavingCard } from '@/components/SavingCard';
 import { Card, Empty, SectionTitle } from '@/components/ui';
-import { FREE_VISIBLE_SAVINGS } from '@/lib/config';
+import { DISCLAIMER, FREE_VISIBLE_SAVINGS } from '@/lib/config';
 import { mdOf, yen } from '@/lib/format';
 import { usePremium } from '@/lib/premium';
 import { annualOf, colorOf, nameOf } from '@/lib/pricing';
@@ -167,6 +167,7 @@ export default function ReviewScreen() {
           <Text style={[styles.note, { marginTop: 20, textAlign: 'center' }]}>
             金額は料金表（{mdOf(catalog.updatedAt)}確認）をもとにした目安です。{'\n'}ドルの料金は消費税10%を足し、1ドル={catalog.usdJpy}円 で計算しています。{'\n'}乗り換えや変更は、各サービスの公式ページで行ってください。
           </Text>
+          <Text style={[styles.note, { textAlign: 'center' }]}>{DISCLAIMER}</Text>
         </>
       )}
     </ScrollView>

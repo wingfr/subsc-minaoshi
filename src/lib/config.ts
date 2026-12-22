@@ -21,5 +21,9 @@ export const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL ?? '';
 export const REPORT_FORM_URL = process.env.EXPO_PUBLIC_REPORT_FORM_URL ?? '';
 export const REPORT_EMAIL = process.env.EXPO_PUBLIC_REPORT_EMAIL ?? '';
 
+/** ほかの会社のサービス名を出すときの断り書き（設定・見直し・ストアの説明文に出す） */
+export const DISCLAIMER =
+  '記載のサービス名は各社の商標です。このアプリは各社と提携・公認の関係にありません。料金は公式ページなどをもとにした目安です。';
+
 /** 無料で中身まで見られる見直しの案の数 */
 export const FREE_VISIBLE_SAVINGS = 1;

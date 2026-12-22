@@ -11,7 +11,7 @@ import { useFx } from '@/components/Fx';
 import { haptic, Pressy } from '@/components/Pressy';
 import { Card, Chip, SectionTitle, Toggle } from '@/components/ui';
 import { exportBackup, pickBackup } from '@/lib/backup';
-import { APP_NAME, PRICES_URL, PRIVACY_URL, TERMS_URL } from '@/lib/config';
+import { APP_NAME, DISCLAIMER, PRICES_URL, PRIVACY_URL, TERMS_URL } from '@/lib/config';
 import { openReport } from '@/lib/report';
 import { mdOf, newId } from '@/lib/format';
 import { askPermission } from '@/lib/notify';
@@ -198,6 +198,7 @@ export default function SettingsScreen() {
         ) : null}
         <Sep />
         <Row icon="information-circle" label="バージョン" value={Constants.expoConfig?.version ?? ''} />
+        <Text style={styles.foot}>{DISCLAIMER}</Text>
       </Card>
 
       {__DEV__ ? (

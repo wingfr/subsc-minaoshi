@@ -44,6 +44,9 @@ export type Service = {
   url: string;
   checkedAt: string;
   source: 'official' | 'news';
+  /** 週 1 の料金チェックで自動で取りにいかない（manual）。理由は checkNote */
+  check?: 'manual';
+  checkNote?: string;
   plans: Plan[];
 };
 
