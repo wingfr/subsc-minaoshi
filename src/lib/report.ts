@@ -19,7 +19,8 @@ function fillUrl(url: string, fill: Fill) {
     version: Constants.expoConfig?.version ?? '',
     os: `${Platform.OS === 'ios' ? 'iOS' : Platform.OS} ${Platform.Version}`,
   };
-  return url.replace(/\{(service|plan|price|version|os)\}/g, (_m, k: string) => encodeURIComponent(values[k]));
+  // Google フォームの事前入力の URL では { } が %7B %7D になるので、どちらの書き方でも置きかえる
+  return url.replace(/(?:\{|%7B)(service|plan|price|version|os)(?:\}|%7D)/gi, (_m, k: string) => encodeURIComponent(values[k.toLowerCase()]));
 }
 
 function mail(subject: string, body: string) {
