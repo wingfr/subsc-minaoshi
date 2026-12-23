@@ -1,5 +1,5 @@
 // 課金画面。何ができるかと値段を、買う前にはっきり見せる（App Store 3.1.2）
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';

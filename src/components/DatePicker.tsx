@@ -1,6 +1,6 @@
 // 日付を 1 つ選ぶ小さなカレンダー（次の引き落とし日・無料体験の終了日）。
 // 何も選んでいないときは何も光らせない（今日を勝手に選ばない）。
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { daysInMonth, parseYmd } from '@/lib/billing';

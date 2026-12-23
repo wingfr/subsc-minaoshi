@@ -2,7 +2,6 @@
 
 /** アプリの名前（読みは うかす）。画面に出る名前はここから読む */
 export const APP_NAME = 'UKaSU';
-export const APP_TAGLINE = 'サブスクの見直しで、年いくら浮くか';
 
 /** 料金表の JSON（GitHub Pages）。空なら同梱の assets/prices.json だけを使う */
 export const PRICES_URL = process.env.EXPO_PUBLIC_PRICES_URL ?? '';
@@ -27,5 +26,3 @@ export const REPORT_EMAIL = process.env.EXPO_PUBLIC_REPORT_EMAIL ?? '';
 export const DISCLAIMER =
   '記載のサービス名は各社の商標です。このアプリは各社と提携・公認の関係にありません。料金は公式ページなどをもとにした目安です。';
 
-/** 無料で中身まで見られる見直しの案の数 */
-export const FREE_VISIBLE_SAVINGS = 1;

@@ -1,7 +1,7 @@
 // ロック中の見直し案の「ぼかしカード」1 枚。
 // 実際の案は描かない（タイトル・金額・アイコンの色・棒の長さが透けて推測されないように）。灰色の線と鍵だけのダミー。
 // 下にいくほど背景に溶ける。押すと課金画面。読み上げでは「ロック中の見直し案」の 1 つとして読む（中身は読まない）
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';

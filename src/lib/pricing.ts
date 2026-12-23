@@ -55,11 +55,6 @@ export function annualOf(cat: Catalog, sub: Sub): number {
   return chargeOf(cat, sub) * perYear(sub.cycle);
 }
 
-/** 月あたり（円・目安） */
-export function monthlyOf(cat: Catalog, sub: Sub): number {
-  return Math.round(annualOf(cat, sub) / 12);
-}
-
 export function categoryOf(cat: Catalog, sub: Sub): Category {
   if (sub.serviceId === 'custom') return sub.customCategory ?? 'other';
   const { service, plan } = findPlan(cat, sub);

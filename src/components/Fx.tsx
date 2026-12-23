@@ -1,5 +1,5 @@
 // 画面の上に重ねる演出：トースト（取り消しボタンつきにもできる）と、登録できたときのチェックの演出。
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInUp, FadeOut, FadeOutUp, useAnimatedProps, useSharedValue, withDelay, withTiming, ZoomIn } from 'react-native-reanimated';

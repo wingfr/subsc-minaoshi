@@ -1,5 +1,5 @@
 // ホーム：今月の合計・浮く額・次の引き落とし・内訳・登録中の一覧
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useMemo } from 'react';

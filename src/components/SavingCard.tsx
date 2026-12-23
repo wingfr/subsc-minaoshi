@@ -1,8 +1,7 @@
-import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as WebBrowser from 'expo-web-browser';
 import React, { useEffect } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { mdOf, yen } from '@/lib/format';
 import { KIND_LABEL } from '@/lib/savings';
@@ -52,8 +51,6 @@ export function SavingCard({
   name,
   color,
   index,
-  locked,
-  onUnlock,
   compact,
   memo,
   onPress,
@@ -70,8 +67,6 @@ export function SavingCard({
   onDismiss?: () => void;
   color?: string;
   index: number;
-  locked?: boolean;
-  onUnlock?: () => void;
   compact?: boolean;
 }) {
   const delay = Math.min(index, 8) * T.stagger + 80;
@@ -85,21 +80,21 @@ export function SavingCard({
           ))}
           {s.until ? <Pill text={`${mdOf(s.until)}まで`} color={KIND_COLOR.promo[0]} bg={KIND_COLOR.promo[1]} /> : null}
         </View>
-        <Text style={styles.amount} accessibilityLabel={locked ? '金額はプレミアムで' : `年${yen(s.yearly)}浮く`}>
-          {locked ? '年¥—' : `年${yen(s.yearly)}`}
+        <Text style={styles.amount} accessibilityLabel={`年${yen(s.yearly)}浮く`}>
+          {`年${yen(s.yearly)}`}
           <Text style={styles.amountSuffix}>浮く</Text>
         </Text>
-        {onPress && !locked ? <Ionicons name="chevron-forward" size={16} color={C.faint} /> : null}
+        {onPress ? <Ionicons name="chevron-forward" size={16} color={C.faint} /> : null}
       </View>
       <View>
-        <Text style={styles.title}>{locked ? 'プレミアムで見られます' : s.title}</Text>
-        {memo && !locked ? <Text style={styles.memo}>{memo}</Text> : null}
+        <Text style={styles.title}>{s.title}</Text>
+        {memo ? <Text style={styles.memo}>{memo}</Text> : null}
       </View>
       {!compact ? (
         <>
-          <Text style={styles.detail}>{locked ? 'どのサービスを、どう変えると浮くかが分かります。登録の内容から計算しています。' : s.detail}</Text>
-          {!locked ? <BeforeAfter before={s.before} after={s.after} delay={delay} /> : null}
-          {!locked && (s.url || onDone || onDismiss) ? (
+          <Text style={styles.detail}>{s.detail}</Text>
+          <BeforeAfter before={s.before} after={s.after} delay={delay} />
+          {s.url || onDone || onDismiss ? (
             <View style={styles.actions}>
               {s.url ? (
                 <Pressy style={styles.link} hapticKind="light" onPress={() => WebBrowser.openBrowserAsync(s.url!)} accessibilityLabel="公式ページで確かめる">
@@ -128,24 +123,13 @@ export function SavingCard({
 
   return (
     <Animated.View entering={FadeInDown.delay(delay).duration(T.in)} style={styles.card}>
-      {onPress && !locked ? (
+      {onPress ? (
         <Pressy onPress={onPress} hapticKind="light" accessibilityRole="button" accessibilityLabel={`${name}のくわしい画面を開く`}>
           {body}
         </Pressy>
       ) : (
         body
       )}
-      {locked ? (
-        <Pressy style={StyleSheet.absoluteFill} hapticKind="medium" onPress={onUnlock} accessibilityLabel="プレミアムで見る">
-          {Platform.OS === 'ios' ? <BlurView intensity={18} tint="light" style={StyleSheet.absoluteFill} /> : null}
-          <View style={[StyleSheet.absoluteFill, styles.veil]}>
-            <View style={styles.lock}>
-              <Ionicons name="lock-closed" size={15} color="#fff" />
-              <Text style={styles.lockText}>プレミアムで見る</Text>
-            </View>
-          </View>
-        </Pressy>
-      ) : null}
     </Animated.View>
   );
 }
@@ -173,7 +157,4 @@ const styles = StyleSheet.create({
   ghostText: { fontSize: 13, fontWeight: '800', color: C.sub },
   doneBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.green },
   doneText: { fontSize: 13, fontWeight: '800', color: '#fff' },
-  veil: { backgroundColor: 'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
-  lock: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.ink, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999 },
-  lockText: { color: '#fff', fontSize: 13, fontWeight: '800' },
 });

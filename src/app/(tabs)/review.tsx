@@ -1,7 +1,7 @@
 // 見直し結果：「年に最大◯円浮きます」を一番上に、その下に理由ごとのカード。
 // 無料は合計と 1 件目だけ。2 件目からは、種類と件数だけをまとめて見せる（プレミアム）。
 // 案ごとに「実施した」「見送る」。音楽がかぶっているときは、どれを残すかを選べる
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';

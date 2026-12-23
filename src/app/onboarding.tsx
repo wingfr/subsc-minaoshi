@@ -1,6 +1,6 @@
 // はじめての画面：何ができるか → 3 つの質問 → 前日の通知
-import { Ionicons } from '@expo/vector-icons';
-import React, { useEffect, useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -70,6 +70,11 @@ export default function Onboarding() {
   const { setProfile, settings, setSettings } = useStore();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Profile>({ ...DEFAULT_PROFILE });
+  // 選んでから次へ進むまでのあいだに、もう一度押されても 2 つ進まないように
+  const advancing = useRef(false);
+  useEffect(() => {
+    advancing.current = false;
+  }, [step]);
 
   const prog = useSharedValue(0);
   useEffect(() => {
@@ -157,6 +162,8 @@ export default function Onboarding() {
                 onPick={(p) => {
                   setDraft(p);
                   // 選んだら少し待って次へ（選んだのが目で分かるように）
+                  if (advancing.current) return;
+                  advancing.current = true;
                   setTimeout(() => setStep((s) => s + 1), 260);
                 }}
               />

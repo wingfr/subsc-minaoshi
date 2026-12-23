@@ -1,5 +1,5 @@
 // カレンダー：どの日にどのサブスクがいくら引き落とされるか。左右にスワイプで月を切りかえる
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';

@@ -10,7 +10,7 @@ import { useFx } from '@/components/Fx';
 import { haptic, Pressy } from '@/components/Pressy';
 import { DatePicker } from '@/components/DatePicker';
 import { Chip, Header, Label, Pill, Segmented, ServiceIcon } from '@/components/ui';
-import { parseYmd } from '@/lib/billing';
+import { inTrial, parseYmd } from '@/lib/billing';
 import { newId, yen } from '@/lib/format';
 import { CATEGORY_LABEL, CATEGORY_ORDER, VIA_LABEL, chargeOf, cyclesOf, entryFor, findService, isUsd, perYear, serviceCheckedLabel, viaMatters, yenOf } from '@/lib/pricing';
 import { useStore } from '@/lib/store';
@@ -75,7 +75,8 @@ export default function FormScreen() {
 
   const [planId, setPlanId] = useState(editing?.planId ?? defaultPlan);
   // 周期：毎月・毎年・無料体験中。無料体験中のときの cycle は「体験が終わったあと」の周期
-  const [mode, setMode] = useState<Mode>(editing?.trial ? 'trial' : editing?.cycle ?? 'month');
+  // 無料体験がもう終わっていたら、元の周期（毎月・毎年）で開く
+  const [mode, setMode] = useState<Mode>(editing?.trial && inTrial(editing, new Date()) ? 'trial' : editing?.cycle ?? 'month');
   const [cycle, setCycle] = useState<Cycle>(editing?.cycle ?? 'month');
   const [via, setVia] = useState<Via>(editing?.via ?? 'app');
   // 日付は選ぶまで空（今日を勝手に入れない）。「わからない」を選んだら日付未設定で登録する
