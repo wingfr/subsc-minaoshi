@@ -138,7 +138,7 @@ export default function SubDetail() {
               </Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {service ? <Button title="公式ページ" icon="open-outline" variant="secondary" onPress={() => WebBrowser.openBrowserAsync(service.url)} style={{ flex: 1 }} /> : null}
-                <Button title="値段が違う" icon="flag" variant="soft" onPress={() => openReport(`値段が違う：${name}（${planNameOf(catalog, sub)}）`)} style={{ flex: 1 }} />
+                <Button title="値段が違う" icon="flag" variant="soft" onPress={() => openReport({ service: service?.name ?? name, plan: planNameOf(catalog, sub), price: `${yen(charge)}/${sub.cycle === 'month' ? '月' : '年'}（${VIA_LABEL[sub.via]}払い）` })} style={{ flex: 1 }} />
               </View>
             </Card>
           </>

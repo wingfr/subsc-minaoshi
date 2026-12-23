@@ -12,7 +12,7 @@ import { haptic, Pressy } from '@/components/Pressy';
 import { Card, Chip, SectionTitle, Toggle } from '@/components/ui';
 import { exportBackup, pickBackup } from '@/lib/backup';
 import { APP_NAME, DISCLAIMER, PRICES_URL, PRIVACY_URL, TERMS_URL } from '@/lib/config';
-import { openReport } from '@/lib/report';
+import { openFeedback, openReport } from '@/lib/report';
 import { mdOf, newId } from '@/lib/format';
 import { askPermission } from '@/lib/notify';
 import { usePremium } from '@/lib/premium';
@@ -178,11 +178,13 @@ export default function SettingsScreen() {
           </>
         ) : null}
         <Sep />
-        <Row icon="flag" label="値段が違うときの報告" onPress={() => openReport('値段が違う')} />
+        <Row icon="flag" label="値段が違うときの報告" onPress={() => openReport()} />
       </Card>
 
       <SectionTitle delay={200}>このアプリについて</SectionTitle>
       <Card padded={false} delay={220}>
+        <Row icon="chatbubbles" label="ご意見・ご要望" onPress={openFeedback} />
+        <Sep />
         <Row icon="star" label="レビューを書く" onPress={() => StoreReview.requestReview().catch(() => {})} />
         {TERMS_URL ? (
           <>

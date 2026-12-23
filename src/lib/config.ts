@@ -17,8 +17,10 @@ export const ENTITLEMENT_ID = 'ukasu_premium';
 export const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL ?? '';
 export const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL ?? '';
 
-/** 「値段が違う」報告。Google フォームの URL があればそれを、なければメールを開く */
+/** 「値段が違う」報告。Google フォームの URL があればそれを、なければメールを開く（書き方は src/lib/report.ts） */
 export const REPORT_FORM_URL = process.env.EXPO_PUBLIC_REPORT_FORM_URL ?? '';
+/** ご意見・ご要望のフォーム。なければメールを開く */
+export const FEEDBACK_FORM_URL = process.env.EXPO_PUBLIC_FEEDBACK_FORM_URL ?? '';
 export const REPORT_EMAIL = process.env.EXPO_PUBLIC_REPORT_EMAIL ?? '';
 
 /** ほかの会社のサービス名を出すときの断り書き（設定・見直し・ストアの説明文に出す） */
