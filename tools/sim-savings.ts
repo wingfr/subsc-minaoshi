@@ -177,6 +177,15 @@ eq('サービス id が重複しない', new Set(cat.services.map((s) => s.id)).
   eq('Twitch Tier 2 はすすめない', review(cat, [sub('twitch', 'tier2')], P({}), TODAY).total, 0);
 }
 
+// --- ChatGPT は日本では円の値段（公式・2026-12-24）---
+{
+  eq('ChatGPT Go', chargeOf(cat, sub('chatgpt', 'go')), 1400);
+  eq('ChatGPT Plus', chargeOf(cat, sub('chatgpt', 'plus')), 3000);
+  eq('ChatGPT Pro（前からの登録は Pro 100）', chargeOf(cat, sub('chatgpt', 'pro')), 16800);
+  eq('ChatGPT Pro 500', chargeOf(cat, sub('chatgpt', 'pro-500')), 84000);
+  eq('ChatGPT は年払いが無いので見直しは出ない', review(cat, [sub('chatgpt', 'plus')], P({}), TODAY).total, 0);
+}
+
 // --- Apple One のかぶり ---
 {
   const one = sub('apple-one', 'individual');
@@ -303,7 +312,7 @@ eq('サービス id が重複しない', new Set(cat.services.map((s) => s.id)).
   eq('日付未設定はカレンダーに入らない', [...chargesIn(cat, [nd], 2026, 11).keys()], []);
   eq('日付未設定は通知しない', planReminders(cat, [nd], now, 20).length, 0);
   eq('日付未設定は次の引き落としが無い', nextCharge(nd, now), null);
-  eq('日付未設定でも毎月払いの 12 か月の額は入れる', next12Total(cat, [nd], now), 3652 * 12);
+  eq('日付未設定でも毎月払いの 12 か月の額は入れる', next12Total(cat, [nd], now), 3000 * 12);
   const ndTrial = sub('u-next', 'monthly', { date: undefined, trial: true });
   eq('終わる日が分からない無料体験は 12 か月に入れない', next12Total(cat, [ndTrial], now), 0);
 }

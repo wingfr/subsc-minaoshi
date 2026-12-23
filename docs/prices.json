@@ -686,20 +686,19 @@
       "swapGroup": "ai",
       "color": "#10A37F",
       "url": "https://chatgpt.com/ja/pricing",
-      "checkedAt": "2026-12-21",
+      "checkedAt": "2026-12-24",
       "source": "official",
       "plans": [
         {
           "id": "go",
-          "name": "Go",
+          "name": "Go（広告が出る場合あり）",
+          "short": "Go",
           "tier": "ai-light",
           "prices": [
             {
-              "via": "web",
+              "via": "any",
               "cycle": "month",
-              "amount": 8,
-              "currency": "USD",
-              "taxExcluded": true
+              "amount": 1400
             }
           ]
         },
@@ -709,25 +708,48 @@
           "tier": "ai-plus",
           "prices": [
             {
-              "via": "web",
+              "via": "any",
               "cycle": "month",
-              "amount": 20,
-              "currency": "USD",
-              "taxExcluded": true
+              "amount": 3000
             }
           ]
         },
         {
           "id": "pro",
-          "name": "Pro",
+          "name": "Pro 100",
+          "short": "Pro 100",
           "tier": "ai-pro",
           "prices": [
             {
-              "via": "web",
+              "via": "any",
               "cycle": "month",
-              "amount": 100,
-              "currency": "USD",
-              "taxExcluded": true
+              "amount": 16800
+            }
+          ]
+        },
+        {
+          "id": "pro-200",
+          "name": "Pro 200",
+          "short": "Pro 200",
+          "tier": "ai-pro-200",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 30000
+            }
+          ]
+        },
+        {
+          "id": "pro-500",
+          "name": "Pro 500",
+          "short": "Pro 500",
+          "tier": "ai-pro-500",
+          "prices": [
+            {
+              "via": "any",
+              "cycle": "month",
+              "amount": 84000
             }
           ]
         }
