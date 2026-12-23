@@ -38,6 +38,7 @@ export default function ShareScreen() {
   const dateText = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日`;
 
   // 上から 4 件。サービス名を入れないときは種類だけ
+  const amountText = yen(review.total);
   const lines = review.best.slice(0, 4).map((s) => ({ title: withNames ? clip(s.title, 17) : kindText(s.kinds[0]), yearly: s.yearly }));
 
   const share = () => {
@@ -82,26 +83,22 @@ export default function ShareScreen() {
             <SvgText x={90} y={260} fill="#ffffff" fontSize={56} fontWeight="900">
               年に最大
             </SvgText>
-            <SvgText x={90} y={420} fill="#ffffff" fontSize={150} fontWeight="900">
-              {yen(review.total)}
+            <SvgText x={90} y={430} fill="#ffffff" fontSize={amountText.length > 8 ? 120 : 140} fontWeight="900">
+              {amountText}
             </SvgText>
-            <SvgText x={90} y={510} fill="#ffffff" fontSize={56} fontWeight="900">
+            <SvgText x={90} y={530} fill="#ffffff" fontSize={56} fontWeight="900">
               浮かせられる
             </SvgText>
 
-            <Rect x={90} y={580} width={W - 180} height={2} fill="#ffffff" opacity={0.3} />
-            <SvgText x={90} y={660} fill="#ffffff" fontSize={42} fontWeight="800">
-              見直し案 {review.best.length}件
+            <Rect x={90} y={600} width={W - 180} height={2} fill="#ffffff" opacity={0.3} />
+            <SvgText x={90} y={680} fill="#ffffff" fontSize={42} fontWeight="800">
+              {`見直し案 ${review.best.length}件`}
             </SvgText>
+            {/* 名前と金額は 1 つの文字列にする（文字と値をつないで書くと、react-native-svg では同じ場所に重なって描かれる） */}
             {lines.map((l, i) => (
-              <React.Fragment key={i}>
-                <SvgText x={90} y={750 + i * 90} fill="#ffffff" fontSize={38} fontWeight="700" opacity={0.95}>
-                  {l.title}
-                </SvgText>
-                <SvgText x={W - 90} y={750 + i * 90} fill="#ffffff" fontSize={38} fontWeight="900" textAnchor="end">
-                  年{yen(l.yearly)}
-                </SvgText>
-              </React.Fragment>
+              <SvgText key={i} x={90} y={770 + i * 86} fill="#ffffff" fontSize={36} fontWeight="700">
+                {`・${l.title}　年${yen(l.yearly)}`}
+              </SvgText>
             ))}
 
             <SvgText x={90} y={H - 110} fill="#ffffff" fontSize={52} fontWeight="900" letterSpacing={4}>
