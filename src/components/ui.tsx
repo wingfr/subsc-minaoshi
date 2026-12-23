@@ -29,8 +29,8 @@ export function SectionTitle({ children, right, delay }: { children: React.React
 /** 上の見出し。戻るボタンつき（モーダルなら×） */
 export function Header({ title, close, right }: { title?: string; close?: boolean; right?: React.ReactNode }) {
   const insets = useSafeAreaInsets();
+  // ×で閉じる画面は下からせり出すシートで開く。シートは時計・電波の表示の下から始まるので、その分の余白は足さない
   return (
-    {/* ×で閉じる画面は下からせり出すシートで開く。シートは時計・電波の表示の下から始まるので、その分の余白は足さない */}
     <View style={[styles.header, { paddingTop: close ? 12 : insets.top + 6 }]}>
       <Pressy style={styles.headerBtn} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityLabel={close ? '閉じる' : '戻る'}>
         <Ionicons name={close ? 'close' : 'chevron-back'} size={24} color={C.ink} />
