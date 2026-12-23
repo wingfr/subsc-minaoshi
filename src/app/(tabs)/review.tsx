@@ -15,11 +15,12 @@ import { useFx } from '@/components/Fx';
 import { Pressy } from '@/components/Pressy';
 import { SavingCard } from '@/components/SavingCard';
 import { Card, Empty, SectionTitle, ServiceIcon } from '@/components/ui';
-import { DISCLAIMER, FREE_VISIBLE_SAVINGS } from '@/lib/config';
+import { DISCLAIMER } from '@/lib/config';
 import { yen } from '@/lib/format';
 import { usePremium } from '@/lib/premium';
 import { annualOf, catalogCheckedLabel, chargeOf, colorOf, labelOf, nameOf } from '@/lib/pricing';
-import { KIND_LABEL } from '@/lib/savings';
+import { lockedKinds } from '@/lib/savings';
+import { LockedSkeleton } from '@/components/LockedSkeleton';
 import { useStore } from '@/lib/store';
 import { C, R, T, TAB_SPACE, font, shadow } from '@/lib/theme';
 import type { Saving } from '@/lib/types';
@@ -86,12 +87,15 @@ function ProfileChips() {
 /** 音楽が聞けるサブスクが 2 つ以上あるとき、どれを残すかを選ぶ */
 function MusicKeeper() {
   const { review, subs, catalog, setMusicKeeper } = useStore();
+  const { isPremium, openPaywall } = usePremium();
   const choice = review.musicChoice;
   if (!choice) return null;
   return (
     <Card delay={90} style={{ marginTop: 12 }}>
       <Text style={styles.keepTitle}>音楽が聞けるサブスクが{choice.candidates.length}つあります</Text>
-      <Text style={styles.keepSub}>どれを1つ残しますか？ 選んだもの以外をやめる前提で、浮く額を計算します。</Text>
+      <Text style={styles.keepSub}>
+        {isPremium ? 'どれを1つ残しますか？ 選んだもの以外をやめる前提で、浮く額を計算します。' : 'おすすめを残す前提で計算しています。残すものを選ぶのはプレミアムの機能です。'}
+      </Text>
       <View style={{ marginTop: 8 }} accessibilityRole="radiogroup">
         {choice.candidates.map((id) => {
           const sub = subs.find((x) => x.id === id);
@@ -102,7 +106,7 @@ function MusicKeeper() {
               key={id}
               style={styles.keepRow}
               hapticKind="select"
-              onPress={() => setMusicKeeper(id)}
+              onPress={() => (isPremium ? setMusicKeeper(id) : openPaywall('review'))}
               accessibilityRole="radio"
               accessibilityState={{ selected: on }}
               accessibilityLabel={`${labelOf(catalog, sub)}を残す`}
@@ -125,20 +129,16 @@ function MusicKeeper() {
 
 export default function ReviewScreen() {
   const insets = useSafeAreaInsets();
-  const { subs, catalog, review, decide, removeSub } = useStore();
+  const { subs, catalog, review, decide, removeSub, visible: vis } = useStore();
   const { isPremium, openPaywall } = usePremium();
   const fx = useFx();
   const [showDismissed, setShowDismissed] = useState(false);
   const yearly = subs.reduce((n, s) => n + annualOf(catalog, s), 0);
   const subOf = (id: string) => subs.find((s) => s.id === id);
-  const visible = isPremium ? review.best : review.best.slice(0, FREE_VISIBLE_SAVINGS);
-  const locked = isPremium ? [] : review.best.slice(FREE_VISIBLE_SAVINGS);
-  // 鍵のかかった案は、種類と件数だけまとめて見せる
-  const lockedKinds = locked.reduce<Record<string, number>>((m, s) => {
-    const k = KIND_LABEL[s.kinds[0]];
-    m[k] = (m[k] ?? 0) + 1;
-    return m;
-  }, {});
+  const visible = vis.open;
+  const locked = vis.locked;
+  // 鍵のかかった案は、種類と件数だけまとめて見せる（中身は出さない）
+  const kinds = lockedKinds(locked);
 
   const open = (subId: string) => router.push({ pathname: '/sub/[id]', params: { id: subId } });
 
@@ -214,7 +214,7 @@ export default function ReviewScreen() {
 
           <MusicKeeper />
 
-          {review.best.length === 0 ? (
+          {review.best.length === 0 && visible.length === 0 ? (
             <Card delay={100} style={{ marginTop: 14 }}>
               <Empty icon="checkmark-done-circle" title="今のところ、浮かせられる点は見つかりません" text="値上げや期間限定の特典が出たら、ここに出ます。料金表は1日1回ほど新しくなります。" />
             </Card>
@@ -243,10 +243,12 @@ export default function ReviewScreen() {
                 <Animated.View entering={FadeInDown.delay(200).duration(T.in)} style={styles.unlock}>
                   <View style={styles.unlockHead}>
                     <Ionicons name="lock-closed" size={16} color={C.goldDeep} />
-                    <Text style={styles.unlockTitle}>あと{locked.length}件の案があります</Text>
+                    <Text style={styles.unlockTitle}>
+                      {visible.length === 0 ? '無料で見られる案はここまでです。' : ''}あと{locked.length}件はプレミアムで見られます
+                    </Text>
                   </View>
                   <View style={styles.kindChips}>
-                    {Object.entries(lockedKinds).map(([k, n]) => (
+                    {kinds.map(([k, n]) => (
                       <View key={k} style={styles.kindChip}>
                         <Text style={styles.kindChipText}>
                           {k} {n}件
@@ -258,6 +260,8 @@ export default function ReviewScreen() {
                   <Button title="すべて見る" variant="gold" icon="lock-open" hapticKind="medium" onPress={() => openPaywall('review')} style={{ marginTop: 12 }} />
                 </Animated.View>
               ) : null}
+              {/* ぼかしたダミーのカードは 1 枚だけ（実際の案は描かない） */}
+              {locked.length > 0 ? <LockedSkeleton onPress={() => openPaywall('review')} /> : null}
 
               {isPremium && review.others.length ? (
                 <>
@@ -382,8 +386,8 @@ const styles = StyleSheet.create({
   radioOn: { borderColor: C.green },
   radioDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: C.green },
   unlock: { backgroundColor: C.goldSoft, borderRadius: R.lg, padding: 18, marginTop: 4 },
-  unlockHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  unlockTitle: { ...font.h3, color: C.ink },
+  unlockHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  unlockTitle: { ...font.h3, color: C.ink, flex: 1 },
   kindChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
   kindChip: { backgroundColor: '#fff', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
   kindChipText: { fontSize: 12, fontWeight: '800', color: C.goldDeep },

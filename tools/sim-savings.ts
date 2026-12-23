@@ -5,7 +5,7 @@ import * as path from 'path';
 import { chargesIn, dayIn, hasDate, inTrial, migrateSub, monthTotal, next12Total, nextCharge, planReminders, undatedCount, upcoming } from '../src/lib/billing';
 import { parseBackup } from '../src/lib/backupFormat';
 import { annualOf, catalogCheckedLabel, chargeOf, cheapestOf, findService } from '../src/lib/pricing';
-import { review } from '../src/lib/savings';
+import { nextFreeSlot, review, visibleSavings } from '../src/lib/savings';
 import type { Catalog, Decision, Profile, Sub } from '../src/lib/types';
 
 const cat: Catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/prices.json'), 'utf8'));
@@ -406,10 +406,12 @@ eq('サービス id が重複しない', new Set(cat.services.map((s) => s.id)).
   eq('浮かせた額の累計', r.doneTotal, 12960);
   eq('実施済みの一覧', r.done.map((d) => d.id), [`${sp.id}:overlap`]);
   eq('実施したサブスクのほかの案も出さない', r.others.some((o) => o.subId === sp.id), false);
-  const dis: Record<string, Decision> = { [`${yt.id}:same`]: { status: 'dismissed', subId: yt.id, title: 'YouTubeを学生プランに', yearly: 6000, at } };
+  const ytStudent = base.best.find((b) => b.subId === yt.id)!;
+  eq('YouTube の学割の id は「対象＋種類＋変える先」', ytStudent.id, `${yt.id}:same:student:month:any`);
+  const dis: Record<string, Decision> = { [ytStudent.id]: { status: 'dismissed', subId: yt.id, title: 'YouTubeを学生プランに', yearly: 6000, at } };
   const r2 = review(cat, [yt, sp], prof, TODAY, { decisions: dis });
-  eq('見送った案は外す', r2.best.some((b) => b.id === `${yt.id}:same`), false);
-  eq('見送った案の一覧', r2.dismissed.map((d) => d.id), [`${yt.id}:same`]);
+  eq('見送った案は外す', r2.best.some((b) => b.id === ytStudent.id), false);
+  eq('見送った案の一覧', r2.dismissed.map((d) => d.id), [ytStudent.id]);
   eq('見送ったぶん合計がへる', r2.total, 12960);
 }
 
@@ -437,6 +439,85 @@ eq('サービス id が重複しない', new Set(cat.services.map((s) => s.id)).
   eq('Spotify の入口', cheapestOf(findService(cat, 'spotify')!, cat.usdJpy), { amount: 580, label: '学生', perMonthOfYear: false });
   eq('Netflix の入口', cheapestOf(findService(cat, 'netflix')!, cat.usdJpy).label, '広告つき');
   eq('U-NEXT の入口は短い名前', cheapestOf(findService(cat, 'u-next')!, cat.usdJpy).label, '月額');
+}
+
+// --- 無料で見られる案は 1 件きり ---
+{
+  const yt = sub('youtube', 'individual', { via: 'app' });
+  const sp = sub('spotify', 'individual');
+  const am = sub('apple-music', 'individual');
+  const prof = P({ student: 'univ_young' });
+  const at = '2026-12-23T00:00:00Z';
+  const r0 = review(cat, [yt, sp, am], prof, TODAY);
+  const slot = nextFreeSlot(r0, null)!;
+  eq('無料枠はいま一番大きい案', slot, r0.best[0].id);
+  const v0 = visibleSavings(r0, false, slot);
+  eq('無料は 1 件だけ見える', v0.open.map((x) => x.id), [slot]);
+  eq('のこりはロック', v0.locked.length, r0.best.length - 1);
+
+  // 見送る → 次の案は開かない
+  const dis: Record<string, Decision> = { [slot]: { status: 'dismissed', subId: r0.best[0].subId, title: r0.best[0].title, yearly: r0.best[0].yearly, at } };
+  const r1 = review(cat, [yt, sp, am], prof, TODAY, { decisions: dis });
+  const v1 = visibleSavings(r1, false, slot);
+  eq('見送ったあと、無料で見える案は 0 件', v1.open.length, 0);
+  eq('見送ったあと、無料枠は使い切り', v1.usedUp, true);
+  eq('見送ったあと、ロックの件数', v1.locked.length, r1.best.length);
+  eq('見送ったあとも無料枠の id は変わらない', nextFreeSlot(r1, slot), slot);
+
+  // 実施した → 次の案は開かない
+  const done: Record<string, Decision> = { [slot]: { status: 'done', subId: r0.best[0].subId, title: r0.best[0].title, yearly: r0.best[0].yearly, at } };
+  const r2 = review(cat, [yt, sp, am], prof, TODAY, { decisions: done });
+  eq('実施したあと、無料で見える案は 0 件', visibleSavings(r2, false, slot).open.length, 0);
+
+  // 無料枠の案の登録を消す → 代わりは開かない
+  const freeSub = r0.best[0].subId;
+  const r3 = review(cat, [yt, sp, am].filter((x) => x.id !== freeSub), prof, TODAY);
+  eq('無料枠の案が消えても、代わりは開かない', visibleSavings(r3, false, slot).open.length, 0);
+
+  // 新しい登録で案が増えても、無料枠は増えない
+  const nf = sub('netflix', 'standard');
+  const prime = sub('amazon-prime', 'individual');
+  const r4 = review(cat, [yt, sp, am, nf, prime], prof, TODAY);
+  eq('案が増えても無料で見えるのは同じ 1 件', visibleSavings(r4, false, slot).open.map((x) => x.id), [slot]);
+
+  // 「あなたについて」を変えて再計算しても、別の案にすり替わらない
+  const r5 = review(cat, [yt, sp, am], P({ student: 'none' }), TODAY);
+  const v5 = visibleSavings(r5, false, slot);
+  eq('条件を変えたら、無料枠の案が無くなれば 0 件（別の案は開かない）', v5.open.every((x) => x.id === slot), true);
+
+  // 案が 1 件も無いうちは、無料枠を使わない
+  const lone = sub('netflix', 'standard');
+  const rEmpty = review(cat, [lone], P({}), TODAY);
+  eq('案が無いうちは無料枠を決めない', nextFreeSlot(rEmpty, null), null);
+  const rLater = review(cat, [lone, sub('amazon-prime', 'individual')], P({}), TODAY);
+  const later = nextFreeSlot(rLater, null);
+  eq('あとから案が出たら、その 1 件が無料枠', visibleSavings(rLater, false, later).open.map((x) => x.id), [later]);
+
+  // プレミアムなら全部。切れたら無料枠の 1 件以外はロックに戻る
+  eq('プレミアムは全部見える', visibleSavings(r0, true, slot).open.length, r0.best.length);
+  eq('プレミアムが切れたら無料枠の 1 件だけ', visibleSavings(r0, false, slot).open.map((x) => x.id), [slot]);
+}
+
+// --- 年払い：料金表に年払いの値段が無いプランは、入れてもらった年額で ---
+{
+  const spYear = sub('spotify', 'individual', { cycle: 'year', date: '2027-01-15', actualAmount: 12000 });
+  const now = new Date(2026, 11, 23);
+  eq('年額 12,000（料金表に年払いが無いプラン）', chargeOf(cat, spYear), 12000);
+  eq('今月 0', monthTotal(cat, [spYear], 2026, 11), 0);
+  eq('来月 12,000', monthTotal(cat, [spYear], 2027, 0), 12000);
+  eq('今後 12 か月 12,000', next12Total(cat, [spYear], now), 12000);
+  eq('カレンダーは 1 月 15 日だけ', [[...chargesIn(cat, [spYear], 2027, 0).keys()], [...chargesIn(cat, [spYear], 2027, 1).keys()]], [[15], []]);
+  eq('年払いの通知は 7 日前と 3 日前', planReminders(cat, [spYear], now, 20).slice(0, 2).map((r) => r.at.toDateString()), [new Date(2027, 0, 8).toDateString(), new Date(2027, 0, 12).toDateString()]);
+  eq('年払いの通知の文に見直しの中身は入らない', planReminders(cat, [spYear], now, 20).every((r) => !/浮く|学割|かぶり|乗り換え/.test(r.title + r.body)), true);
+  eq('年額なら月払いより安くないので、見直しは出ない', review(cat, [spYear], P({}), TODAY).best.some((b) => b.subId === spYear.id && b.kinds.includes('annual')), false);
+}
+
+// --- バックアップに無料枠をふくめる ---
+{
+  const v2 = JSON.stringify({ app: 'ukasu', version: 2, exportedAt: '2026-12-23T00:00:00Z', subs: [], profile: {}, decisions: {}, musicKeeper: null, freeSlot: 's1:overlap' });
+  eq('バックアップから無料枠を読む', parseBackup(v2).freeSlot, 's1:overlap');
+  const old = JSON.stringify({ app: 'ukasu', version: 1, exportedAt: '', subs: [], profile: {} });
+  eq('古いバックアップには無料枠が無い（いまの端末の枠のまま）', parseBackup(old).freeSlot, undefined);
 }
 
 console.log(`\n${pass} ok / ${fail} ng`);

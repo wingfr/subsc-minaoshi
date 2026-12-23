@@ -105,7 +105,7 @@ export function review(cat: Catalog, subs: Sub[], profile: Profile, today: strin
         }
         const newText = best.e.cycle === 'month' ? `月${yen(yenOf(best.e, cat.usdJpy))}` : `年${yen(yenOf(best.e, cat.usdJpy))}`;
         all.push({
-          id: `${sub.id}:same`,
+          id: `${sub.id}:same:${best.planId}:${best.e.cycle}:${best.e.via}`,
           subId: sub.id,
           kinds: kinds.length ? kinds : ['via'],
           yearly: cur - best.annual,
@@ -155,7 +155,7 @@ export function review(cat: Catalog, subs: Sub[], profile: Profile, today: strin
 
     // 3) 他社への乗り換え（同じ役割のプランで一番安いもの）
     if (group && SWAPPABLE.has(group) && plan.tier !== 'lite') {
-      let best: { name: string; planName: string; annual: number; url: string; e: PriceEntry } | null = null;
+      let best: { name: string; planName: string; annual: number; url: string; e: PriceEntry; to: string } | null = null;
       for (const s of cat.services) {
         if (s.id === service.id) continue;
         for (const p of s.plans) {
@@ -163,13 +163,13 @@ export function review(cat: Catalog, subs: Sub[], profile: Profile, today: strin
           for (const e of p.prices) {
             if (e.via === 'app' && sub.via !== 'app') continue;
             const a = entryAnnual(e, cat.usdJpy);
-            if (a < cur && (!best || a < best.annual)) best = { name: p.swapGroup ? p.name : s.short, planName: p.name, annual: a, url: s.url, e };
+            if (a < cur && (!best || a < best.annual)) best = { name: p.swapGroup ? p.name : s.short, planName: p.name, annual: a, url: s.url, e, to: `${s.id}/${p.id}:${e.cycle}:${e.via}` };
           }
         }
       }
       if (best) {
         all.push({
-          id: `${sub.id}:switch`,
+          id: `${sub.id}:switch:${best.to}`,
           subId: sub.id,
           kinds: ['switch'],
           yearly: cur - best.annual,
@@ -270,3 +270,40 @@ export const KIND_LABEL: Record<SavingKind, string> = {
   switch: '乗り換え',
   promo: '期間限定',
 };
+
+/**
+ * 無料で中身を見られる案は「1 件きり」。
+ * - freeSlot：はじめて見せた案の id（保存しておく）。まだ無い（null）ときだけ、いま一番大きい案を無料枠にする
+ * - 無料枠の案が「実施した」「見送る」・登録の削除や変更で消えても、代わりの案は開かない（usedUp）
+ * - 案が 1 件も無いうちは、無料枠を使わない
+ * - プレミアムなら全部見える
+ */
+export type Visible = {
+  /** 中身を見せてよい案 */
+  open: Saving[];
+  /** ロックしている案（中身は見せない。件数と種類だけ） */
+  locked: Saving[];
+  /** 無料枠をもう使い切った（見せた案が無くなった） */
+  usedUp: boolean;
+};
+
+/** 無料枠の id を決める（まだ無ければ、いま一番大きい案。案が無ければ null のまま） */
+export function nextFreeSlot(r: Review, current: string | null): string | null {
+  if (current) return current;
+  return r.best[0]?.id ?? null;
+}
+
+export function visibleSavings(r: Review, premium: boolean, freeSlot: string | null): Visible {
+  if (premium) return { open: r.best, locked: [], usedUp: false };
+  const slot = nextFreeSlot(r, freeSlot);
+  const free = slot ? r.best.find((x) => x.id === slot) ?? r.others.find((x) => x.id === slot) ?? null : null;
+  const locked = r.best.filter((x) => x !== free && (!free || x.subId !== free.subId));
+  return { open: free ? [free] : [], locked, usedUp: !!slot && !free };
+}
+
+/** ロック中の案の種類と件数（「かぶり 2件・割引 1件」） */
+export function lockedKinds(locked: Saving[]): [string, number][] {
+  const m = new Map<string, number>();
+  for (const x of locked) m.set(KIND_LABEL[x.kinds[0]], (m.get(KIND_LABEL[x.kinds[0]]) ?? 0) + 1);
+  return [...m.entries()];
+}

@@ -85,16 +85,14 @@ export default function FormScreen() {
   const [amount, setAmount] = useState(editing?.customAmount ? String(editing.customAmount) : '');
   const [category, setCategory] = useState<Category>(editing?.customCategory ?? 'other');
   const [memo, setMemo] = useState(editing?.memo ?? '');
-  const [actual, setActual] = useState(editing?.actualAmount ? String(editing.actualAmount) : '');
-  const [actualOpen, setActualOpen] = useState(!!editing?.actualAmount);
-
   const plan = service?.plans.find((p) => p.id === planId);
-  const cycles = plan ? cyclesOf(plan) : (['month', 'year'] as Cycle[]);
-  useEffect(() => {
-    if (!cycles.includes(cycle)) setCycle(cycles[0]);
-    if ((mode === 'month' || mode === 'year') && !cycles.includes(mode)) setMode(cycles[0]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [planId]);
+  // 料金表に年払いの値段があるプランか（無ければ、毎年を選んだとき年額を入れてもらう）
+  const planHasYear = plan ? cyclesOf(plan).includes('year') : false;
+  const editingYearAmount = !!editing && editing.cycle === 'year' && !!editing.actualAmount && !(service?.plans.find((x) => x.id === editing.planId) && cyclesOf(service.plans.find((x) => x.id === editing.planId)!).includes('year'));
+  const [actual, setActual] = useState(editing?.actualAmount && !editingYearAmount ? String(editing.actualAmount) : '');
+  const [actualOpen, setActualOpen] = useState(!!editing?.actualAmount && !editingYearAmount);
+  const [yearAmount, setYearAmount] = useState(editingYearAmount ? String(editing!.actualAmount) : '');
+  const needYearAmount = !isCustom && cycle === 'year' && !planHasYear;
   const pickMode = (m: Mode) => {
     setMode(m);
     if (m !== 'trial') setCycle(m);
@@ -112,14 +110,15 @@ export default function FormScreen() {
     customAmount: isCustom ? Number(amount.replace(/[^\d]/g, '')) || 0 : undefined,
     customCategory: isCustom ? category : undefined,
     memo: memo.trim() || undefined,
-    actualAmount: !isCustom && Number(actual) > 0 ? Number(actual) : undefined,
+    // 年払いの値段が料金表に無いプランを毎年で払うときは、入れてもらった年額を使う
+    actualAmount: needYearAmount ? Number(yearAmount) || undefined : !isCustom && Number(actual) > 0 ? Number(actual) : undefined,
     knownAmount: 0,
     createdAt: editing?.createdAt ?? new Date().toISOString(),
   };
   const charge = chargeOf(catalog, draft);
   const note = plan ? entryFor(plan, via, cycle)?.note : undefined;
   const dateChosen = unknown || !!date;
-  const canSave = (isCustom ? draft.customName!.length > 0 && charge > 0 : !!plan) && dateChosen;
+  const canSave = (isCustom ? draft.customName!.length > 0 && charge > 0 : !!plan && (!needYearAmount || Number(yearAmount) > 0)) && dateChosen;
   const p = parseYmd(draft.date);
   const when = !p
     ? '日付未設定'
@@ -169,7 +168,7 @@ export default function FormScreen() {
           <>
             <Label>名前</Label>
             <TextInput value={name} onChangeText={setName} placeholder="例：ジム、新聞、クラウド" placeholderTextColor={C.faint} style={styles.input} maxLength={30} />
-            <Label style={{ marginTop: 18 }}>1回の金額（円）</Label>
+            <Label style={{ marginTop: 18 }}>{cycle === 'year' ? '年額（円）' : '月額（円）'}</Label>
             <TextInput
               value={amount}
               onChangeText={(t) => setAmount(t.replace(/[^\d]/g, '').slice(0, 7))}
@@ -201,14 +200,37 @@ export default function FormScreen() {
 
         <Label style={{ marginTop: 22 }}>払う周期</Label>
         <Segmented
-          options={[...cycles.map((c) => ({ key: c as Mode, label: c === 'month' ? '毎月' : '毎年' })), { key: 'trial' as Mode, label: '無料体験中' }]}
+          options={[
+            { key: 'month' as Mode, label: '毎月' },
+            { key: 'year' as Mode, label: '毎年' },
+            { key: 'trial' as Mode, label: '無料体験中' },
+          ]}
           value={mode}
           onChange={pickMode}
         />
-        {mode === 'trial' && cycles.length > 1 ? (
+        {mode === 'trial' ? (
           <Animated.View entering={FadeInDown.duration(T.in)}>
             <Label style={{ marginTop: 16 }}>体験が終わったあとの払い方</Label>
-            <Segmented options={cycles.map((c) => ({ key: c, label: c === 'month' ? '毎月' : '毎年' }))} value={cycle} onChange={setCycle} />
+            <Segmented
+              options={(['month', 'year'] as Cycle[]).map((c) => ({ key: c, label: c === 'month' ? '毎月' : '毎年' }))}
+              value={cycle}
+              onChange={setCycle}
+            />
+          </Animated.View>
+        ) : null}
+        {needYearAmount ? (
+          <Animated.View entering={FadeInDown.duration(T.in)}>
+            <Label style={{ marginTop: 16 }}>年額（円）</Label>
+            <TextInput
+              value={yearAmount}
+              onChangeText={(t) => setYearAmount(t.replace(/[^\d]/g, '').slice(0, 7))}
+              placeholder="例：12000"
+              placeholderTextColor={C.faint}
+              keyboardType="number-pad"
+              style={styles.input}
+              accessibilityLabel="年額（円）"
+            />
+            <Text style={styles.hint}>料金表にはこのプランの年払いの値段がありません。契約している1年分の金額を入れてください。</Text>
           </Animated.View>
         ) : null}
         {mode === 'trial' ? (
@@ -260,7 +282,7 @@ export default function FormScreen() {
           <Text style={styles.hint}>日付未設定で登録します。カレンダー・お知らせ・月の合計には入りません。あとから「変更」で設定できます。</Text>
         )}
 
-        {!isCustom ? (
+        {!isCustom && !needYearAmount ? (
           actualOpen ? (
             <Animated.View entering={FadeInDown.duration(T.in)}>
               <Label style={{ marginTop: 22 }}>実際の引き落とし額（円・{cycle === 'month' ? '1か月' : '1年'}分）</Label>

@@ -17,15 +17,12 @@ import { whenText, yen } from '@/lib/format';
 import { CATEGORY_LABEL, CATEGORY_ORDER, VIA_LABEL, annualOf, categoryOf, colorOf, labelOf, nameOf } from '@/lib/pricing';
 import { useStore } from '@/lib/store';
 import { useTabAnim } from '@/lib/tabAnim';
-import { FREE_VISIBLE_SAVINGS } from '@/lib/config';
-import { usePremium } from '@/lib/premium';
 import { C, CAT_COLOR, R, T, TAB_SPACE, font, shadow } from '@/lib/theme';
 import type { Via } from '@/lib/types';
 
 export default function Home() {
   const insets = useSafeAreaInsets();
-  const { subs, catalog, review, priceChanges, ackPriceChanges } = useStore();
-  const { isPremium } = usePremium();
+  const { subs, catalog, review, priceChanges, ackPriceChanges, visible } = useStore();
   const tab = useTabAnim();
   const now = new Date();
   const y = now.getFullYear();
@@ -58,7 +55,9 @@ export default function Home() {
 
   const next = upcoming(catalog, subs, now, 3);
   // 見直し案：無料で見られる 1 件とプレミアムは金額、それ以外は「見直し案あり」だけ
-  const savingBySub = new Map(review.best.map((s, i) => [s.subId, { yearly: s.yearly, open: isPremium || i < FREE_VISIBLE_SAVINGS }]));
+  const savingBySub = new Map<string, { yearly: number; open: boolean }>();
+  for (const s of visible.locked) savingBySub.set(s.subId, { yearly: 0, open: false });
+  for (const s of visible.open) savingBySub.set(s.subId, { yearly: s.yearly, open: true });
   const sorted = [...subs].sort((a, b) => annualOf(catalog, b) - annualOf(catalog, a));
 
   return (

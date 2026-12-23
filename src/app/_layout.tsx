@@ -69,14 +69,15 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <StoreProvider>
-          <PremiumProvider>
+        {/* 課金を外側に置く（保存の側が、無料かプレミアムかで見せる案を決めるため） */}
+        <PremiumProvider>
+          <StoreProvider>
             <FxProvider>
               <StatusBar style="dark" />
               <Gate />
             </FxProvider>
-          </PremiumProvider>
-        </StoreProvider>
+          </StoreProvider>
+        </PremiumProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

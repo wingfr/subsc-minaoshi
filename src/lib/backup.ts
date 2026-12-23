@@ -12,7 +12,7 @@ import type { Decision, Profile, Sub } from './types';
 
 export { parseBackup, validSub, type BackupData } from './backupFormat';
 
-export async function exportBackup(data: { subs: Sub[]; profile: Profile; decisions: Record<string, Decision>; musicKeeper: string | null }) {
+export async function exportBackup(data: { subs: Sub[]; profile: Profile; decisions: Record<string, Decision>; musicKeeper: string | null; freeSlot: string | null }) {
   const body: BackupV2 = { app: 'ukasu', version: 2, exportedAt: new Date().toISOString(), ...data };
   const file = new File(Paths.cache, `ukasu-backup-${ymdOf(new Date())}.json`);
   if (file.exists) file.delete();

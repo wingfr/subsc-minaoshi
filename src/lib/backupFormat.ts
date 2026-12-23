@@ -9,9 +9,11 @@ export type BackupV2 = {
   profile: Profile;
   decisions: Record<string, Decision>;
   musicKeeper: string | null;
+  /** 無料で見せた見直し案の id（読みこみで無料枠を戻さないため） */
+  freeSlot?: string | null;
 };
 
-export type BackupData = { subs: Sub[]; profile: Profile; decisions?: Record<string, Decision>; musicKeeper?: string | null };
+export type BackupData = { subs: Sub[]; profile: Profile; decisions?: Record<string, Decision>; musicKeeper?: string | null; freeSlot?: string | null };
 
 const isYmd = (s: unknown) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
@@ -28,7 +30,7 @@ export function validSub(x: unknown): x is Sub {
 
 /** バックアップの中身を読む（ファイルを選ぶ処理とは分けて、確かめられるようにする） */
 export function parseBackup(text: string): BackupData {
-  let data: { app?: string; version?: number; subs?: unknown[]; profile?: Partial<Profile>; decisions?: Record<string, Decision>; musicKeeper?: string | null };
+  let data: { app?: string; version?: number; subs?: unknown[]; profile?: Partial<Profile>; decisions?: Record<string, Decision>; musicKeeper?: string | null; freeSlot?: string | null };
   try {
     data = JSON.parse(text);
   } catch {
@@ -40,6 +42,7 @@ export function parseBackup(text: string): BackupData {
   if (data.version === 2) {
     out.decisions = data.decisions && typeof data.decisions === 'object' ? data.decisions : {};
     out.musicKeeper = typeof data.musicKeeper === 'string' ? data.musicKeeper : null;
+    out.freeSlot = typeof data.freeSlot === 'string' ? data.freeSlot : null;
   }
   return out;
 }

@@ -13,7 +13,6 @@ import { haptic, Pressy } from '@/components/Pressy';
 import { SavingCard } from '@/components/SavingCard';
 import { Card, Empty, Header, SectionTitle, ServiceIcon } from '@/components/ui';
 import { daysUntil, inTrial, nextCharge, parseYmd } from '@/lib/billing';
-import { FREE_VISIBLE_SAVINGS } from '@/lib/config';
 import { WEEK, mdOf, whenText, yen } from '@/lib/format';
 import { usePremium } from '@/lib/premium';
 import { CATEGORY_LABEL, VIA_LABEL, annualOf, categoryOf, chargeOf, colorOf, findService, labelOf, nameOf, planNameOf } from '@/lib/pricing';
@@ -33,7 +32,7 @@ function Info({ label, value }: { label: string; value: string }) {
 export default function SubDetail() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { subs, catalog, review, removeSub, restoreSub } = useStore();
+  const { subs, catalog, review, removeSub, restoreSub, visible } = useStore();
   const { isPremium, openPaywall } = usePremium();
   const fx = useFx();
   const sub = subs.find((s) => s.id === id);
@@ -57,11 +56,11 @@ export default function SubDetail() {
   const trialNow = inTrial(sub, now);
   const p = parseYmd(sub.date);
   const cycleText = !p ? '日付未設定' : sub.cycle === 'month' ? `毎月 ${p.d}日` : `毎年 ${p.m0 + 1}月${p.d}日`;
-  // 無料で見られるのは、見直し全体で 1 件目の案だけ
-  const freeIds = new Set(review.best.slice(0, FREE_VISIBLE_SAVINGS).map((s) => s.id));
+  // 無料で中身を見られるのは、無料枠の 1 件だけ（store の visible）
+  const openIds = new Set(visible.open.map((s) => s.id));
   const mine = [...review.best, ...review.others].filter((s) => s.subId === sub.id);
   // 無料のときは、見られない案を 1 つずつ鍵つきで並べず、件数だけまとめる
-  const mineOpen = isPremium ? mine : mine.filter((s) => freeIds.has(s.id));
+  const mineOpen = isPremium ? mine : mine.filter((s) => openIds.has(s.id));
   const mineLocked = mine.length - mineOpen.length;
 
   const remove = () => {

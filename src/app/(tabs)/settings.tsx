@@ -47,7 +47,7 @@ const Sep = () => <View style={styles.sep} />;
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
-  const { subs, profile, settings, setSettings, catalog, refreshCatalog, replaceAll, resetAll, addSub, decisions, musicKeeper } = useStore();
+  const { subs, profile, settings, setSettings, catalog, refreshCatalog, replaceAll, resetAll, addSub, decisions, musicKeeper, freeSlot } = useStore();
   const { isPremium, openPaywall, devPremium, setDevPremium, expiresAt } = usePremium();
   const fx = useFx();
   const [busy, setBusy] = useState(false);
@@ -69,7 +69,7 @@ export default function SettingsScreen() {
     if (busy) return;
     setBusy(true);
     try {
-      await exportBackup({ subs, profile, decisions, musicKeeper });
+      await exportBackup({ subs, profile, decisions, musicKeeper, freeSlot });
       setSettings({ ...settings, lastBackupAt: new Date().toISOString(), backupNudgeUntil: undefined });
     } catch {
       Alert.alert('書き出せませんでした', 'もう一度お試しください。');
@@ -98,7 +98,7 @@ export default function SettingsScreen() {
           text: '読み込む',
           style: 'destructive',
           onPress: () => {
-            replaceAll(data.subs, { ...data.profile, answered: true }, { decisions: data.decisions, musicKeeper: data.musicKeeper });
+            replaceAll(data.subs, { ...data.profile, answered: true }, { decisions: data.decisions, musicKeeper: data.musicKeeper, freeSlot: data.freeSlot });
             fx.done('読み込みました', `${data.subs.length}件`);
           },
         },

@@ -29,7 +29,7 @@ function base64ToBytes(b64: string): Uint8Array {
 export default function ShareScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const { review } = useStore();
+  const { review, visible } = useStore();
   const [withNames, setWithNames] = useState(false);
   const [busy, setBusy] = useState(false);
   const svgRef = useRef<Svg>(null);
@@ -39,7 +39,8 @@ export default function ShareScreen() {
 
   // 上から 4 件。サービス名を入れないときは種類だけ
   const amountText = yen(review.total);
-  const lines = review.best.slice(0, 4).map((s) => ({ title: withNames ? clip(s.title, 17) : kindText(s.kinds[0]), yearly: s.yearly }));
+  // ロック中の案（無料のときの 2 件目から）は、題も金額も入れない
+  const lines = visible.open.slice(0, 4).map((s) => ({ title: withNames ? clip(s.title, 17) : kindText(s.kinds[0]), yearly: s.yearly }));
 
   const share = () => {
     if (!svgRef.current || busy) return;

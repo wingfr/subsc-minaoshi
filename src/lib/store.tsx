@@ -7,7 +7,8 @@ import { migrateSub } from './billing';
 import { PRICES_TTL_MS, PRICES_URL } from './config';
 import { ymdOf } from './format';
 import { chargeOf } from './pricing';
-import { review } from './savings';
+import { nextFreeSlot, review, visibleSavings, type Visible } from './savings';
+import { usePremium } from './premium';
 import { DEFAULT_PROFILE, type Catalog, type Decision, type Profile, type Review, type Sub } from './types';
 
 const K = {
@@ -19,6 +20,8 @@ const K = {
   decisions: 'decisions:v1',
   /** 音楽で残すサブスクの id */
   musicKeeper: 'music-keeper:v1',
+  /** 無料で見せた見直し案の id（一度決まったら変わらない） */
+  freeSlot: 'free-slot:v1',
 };
 
 export type Settings = {
@@ -71,11 +74,15 @@ type Ctx = {
   decisions: Record<string, Decision>;
   /** 案を「実施した」「見送る」にする。null で取り消し（もとに戻す） */
   decide: (savingId: string, d: Decision | null) => void;
-  /** 音楽で残すサブスク（選んでいなければ null＝おすすめ） */
+  /** 音楽で残すサブスク（選んでいなければ null＝おすすめ。無料のときは使わない） */
   musicKeeper: string | null;
+  /** 中身を見せてよい案・ロックしている案（無料は 1 件きり） */
+  visible: Visible;
+  /** 無料で見せた見直し案の id（まだなら null） */
+  freeSlot: string | null;
   setMusicKeeper: (subId: string | null) => void;
   /** バックアップから全部入れかえる */
-  replaceAll: (subs: Sub[], profile: Profile, extra?: { decisions?: Record<string, Decision>; musicKeeper?: string | null }) => void;
+  replaceAll: (subs: Sub[], profile: Profile, extra?: { decisions?: Record<string, Decision>; musicKeeper?: string | null; freeSlot?: string | null }) => void;
   /** 開発用：全部消す */
   resetAll: () => Promise<void>;
 };
@@ -96,6 +103,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettingsState] = useState<Settings>(DEFAULT_SETTINGS);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const [musicKeeper, setMusicKeeperState] = useState<string | null>(null);
+  const [freeSlot, setFreeSlot] = useState<string | null>(null);
+  const premium = usePremium();
   const fetching = useRef(false);
 
   useEffect(() => {
@@ -112,6 +121,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }
         if (kv[K.decisions]) setDecisions(JSON.parse(kv[K.decisions]!));
         if (kv[K.musicKeeper]) setMusicKeeperState(JSON.parse(kv[K.musicKeeper]!));
+        if (kv[K.freeSlot]) setFreeSlot(JSON.parse(kv[K.freeSlot]!));
         if (kv[K.profile]) setProfileState({ ...DEFAULT_PROFILE, ...JSON.parse(kv[K.profile]!) });
         if (kv[K.settings]) setSettingsState({ ...DEFAULT_SETTINGS, ...JSON.parse(kv[K.settings]!) });
         if (kv[K.catalog]) {
@@ -177,9 +187,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const today = ymdOf(new Date());
   const rv = useMemo(
-    () => review(catalog, subs, profile, today, { decisions, musicKeeper: musicKeeper ?? undefined }),
-    [catalog, subs, profile, today, decisions, musicKeeper],
+    // 「残す音楽」の選択はプレミアムの機能。無料のときはおすすめのまま計算する（選びかえて別の案をのぞけないように）
+    () => review(catalog, subs, profile, today, { decisions, musicKeeper: premium.isPremium ? musicKeeper ?? undefined : undefined }),
+    [catalog, subs, profile, today, decisions, musicKeeper, premium.isPremium],
   );
+  const visible = useMemo(() => visibleSavings(rv, premium.isPremium, freeSlot), [rv, premium.isPremium, freeSlot]);
+
+  // 無料で案を見せたら、その案の id を無料枠として覚える（案が 1 件も無いうちは使わない）。
+  // 課金の状態が分かるまでは決めない（プレミアムの人の枠を、たまたま先に使わないように）
+  useEffect(() => {
+    if (!loaded || !premium.ready || premium.isPremium || freeSlot) return;
+    const next = nextFreeSlot(rv, null);
+    if (!next) return;
+    setFreeSlot(next);
+    AsyncStorage.setItem(K.freeSlot, JSON.stringify(next)).catch(() => {});
+  }, [loaded, premium.ready, premium.isPremium, freeSlot, rv]);
   const priceChanges = useMemo(
     () =>
       subs
@@ -223,6 +245,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       });
     },
     musicKeeper,
+    visible,
+    freeSlot,
     setMusicKeeper: (subId) => {
       setMusicKeeperState(subId);
       save(K.musicKeeper, subId);
@@ -240,9 +264,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setMusicKeeperState(extra.musicKeeper ?? null);
         save(K.musicKeeper, extra.musicKeeper ?? null);
       }
+      // 無料枠は、読みこみで戻さない：いまの端末で使っていればそのまま。使っていなければ、バックアップの枠を引きつぐ
+      if (!freeSlot && extra?.freeSlot) {
+        setFreeSlot(extra.freeSlot);
+        save(K.freeSlot, extra.freeSlot);
+      }
     },
     resetAll: async () => {
-      await AsyncStorage.multiRemove([K.subs, K.profile, K.settings, K.decisions, K.musicKeeper]).catch(() => {});
+      // 開発用の「全部消す」。無料枠（K.freeSlot）も消す（開発中に何度も試すため。本番には出ない）
+      await AsyncStorage.multiRemove([K.subs, K.profile, K.settings, K.decisions, K.musicKeeper, K.freeSlot]).catch(() => {});
+      setFreeSlot(null);
       setSubs([]);
       setDecisions({});
       setMusicKeeperState(null);
