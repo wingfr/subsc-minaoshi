@@ -1,7 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import * as StoreReview from 'expo-store-review';
 import * as WebBrowser from 'expo-web-browser';
 import React, { useState } from 'react';
 import { Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -11,7 +10,7 @@ import { useFx } from '@/components/Fx';
 import { haptic, Pressy } from '@/components/Pressy';
 import { Card, Chip, SectionTitle, Toggle } from '@/components/ui';
 import { exportBackup, pickBackup } from '@/lib/backup';
-import { APP_NAME, DISCLAIMER, PRICES_URL, PRIVACY_URL, TERMS_URL } from '@/lib/config';
+import { APP_NAME, DISCLAIMER, PRICES_URL, PRIVACY_URL, TERMS_URL, WRITE_REVIEW_URL } from '@/lib/config';
 import { openFeedback, openReport } from '@/lib/report';
 import { mdOf, newId, ymdOf } from '@/lib/format';
 import { REMINDER_RULE_TEXT, askPermission } from '@/lib/notify';
@@ -232,7 +231,9 @@ export default function SettingsScreen() {
       <Card padded={false} delay={220}>
         <Row icon="chatbubbles" label="ご意見・ご要望" onPress={openFeedback} />
         <Sep />
-        <Row icon="star" label="レビューを書く" onPress={() => StoreReview.requestReview().catch(() => {})} />
+        {/* 「評価してください」の小さな画面（requestReview）は、TestFlight では出ず、ボタンから呼ぶものでもない。
+            ボタンでは App Store の「レビューを書く」画面を直接開く */}
+        <Row icon="star" label="レビューを書く" onPress={() => Linking.openURL(WRITE_REVIEW_URL).catch(() => {})} />
         {TERMS_URL ? (
           <>
             <Sep />
