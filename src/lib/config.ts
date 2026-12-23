@@ -1,7 +1,7 @@
 // アプリの設定値。キーや URL は .env（EAS のビルドでは EAS の環境変数）から読む。
 
-/** アプリの名前（仮）。画面に出る名前はここから読む */
-export const APP_NAME = 'うかす';
+/** アプリの名前（読みは うかす）。画面に出る名前はここから読む */
+export const APP_NAME = 'UKaSU';
 export const APP_TAGLINE = 'サブスクの見直しで、年いくら浮くか';
 
 /** 料金表の JSON（GitHub Pages）。空なら同梱の assets/prices.json だけを使う */

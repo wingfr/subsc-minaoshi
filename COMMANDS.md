@@ -1,4 +1,4 @@
-# うかす（サブスク見直し） よく使うコマンド
+# UKaSU（サブスク見直し） よく使うコマンド
 
 すべて `c:\dev\subsc-minaoshi` で実行する。iPhone のアプリ（iOS のみ）。サーバーは持たない（料金表は GitHub Pages の JSON 1 つ）。
 
@@ -192,7 +192,7 @@ npx eas-cli@latest env:list --environment production
 ### はじめて（1回だけ）
 
 1. **App Store Connect** → このアプリ（バンドル ID `com.erukusu.subscminaoshi`）→ サブスクリプション
-   - サブスクリプショングループを作る（例：うかす プレミアム）
+   - サブスクリプショングループを作る（例：UKaSU プレミアム）
    - 商品を 2 つ、同じレベルで作る
      - 月額：¥300（製品 ID の例 `ukasu_premium_monthly`）
      - 年額：¥2,400（製品 ID の例 `ukasu_premium_yearly`）。**導入オファー：7日間の無料トライアル**（年額だけ）
@@ -358,7 +358,7 @@ npx expo-doctor
 
 ## メモ
 
-- **アプリ名**: 仮に「うかす」（`app.json` の `name` と `src/lib/config.ts` の `APP_NAME`）
+- **アプリ名**: **UKaSU**（読みは うかす。ロゴも文章も「UKaSU」で統一）。変えるときは `app.json` の `name`・`src/lib/config.ts` の `APP_NAME`・`docs/` の 3 つのページ・`store/STORE-COPY.md`
 - **バージョン**: `app.json` の `expo.version`（現在 1.0.0）
 - **バンドルID**: `com.erukusu.subscminaoshi`
 - **Apple チーム**: `87DPLXXMQ4`（Hakobi・ふたりルールと同じ）
