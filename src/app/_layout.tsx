@@ -15,14 +15,14 @@ import { C } from '@/lib/theme';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Gate() {
-  const { loaded, profile, subs, catalog, settings } = useStore();
+  const { loaded, profile, subs, catalog, settings, decisions } = useStore();
 
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync().catch(() => {});
   }, [loaded]);
 
-  // 登録・料金表・通知の設定が変わったら、前日の通知を予約し直す
-  const sig = JSON.stringify([subs, catalog.updatedAt, settings]);
+  // 登録（追加・変更・削除）・見直しの「実施した」・料金表・通知の設定が変わったら、お知らせを予約し直す（古い予約は残さない）
+  const sig = JSON.stringify([subs, catalog.updatedAt, settings.notify, settings.notifyHour, Object.keys(decisions).length]);
   useEffect(() => {
     if (!loaded) return;
     const t = setTimeout(() => rescheduleAll(catalog, subs, settings.notifyHour, settings.notify).catch(() => {}), 400);
@@ -59,6 +59,7 @@ function Gate() {
         <Stack.Screen name="sub/[id]" />
         <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
         <Stack.Screen name="profile" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="share" options={{ presentation: 'modal' }} />
       </Stack.Protected>
     </Stack>
   );

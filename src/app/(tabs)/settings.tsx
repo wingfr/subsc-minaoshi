@@ -13,12 +13,12 @@ import { Card, Chip, SectionTitle, Toggle } from '@/components/ui';
 import { exportBackup, pickBackup } from '@/lib/backup';
 import { APP_NAME, DISCLAIMER, PRICES_URL, PRIVACY_URL, TERMS_URL } from '@/lib/config';
 import { openFeedback, openReport } from '@/lib/report';
-import { mdOf, newId } from '@/lib/format';
-import { askPermission } from '@/lib/notify';
+import { mdOf, newId, ymdOf } from '@/lib/format';
+import { REMINDER_RULE_TEXT, askPermission } from '@/lib/notify';
 import { usePremium } from '@/lib/premium';
-import { chargeOf } from '@/lib/pricing';
+import { catalogCheckedLabel, chargeOf } from '@/lib/pricing';
 import { useStore } from '@/lib/store';
-import { C, R, T, font } from '@/lib/theme';
+import { C, R, T, TAB_SPACE, font } from '@/lib/theme';
 import type { Sub } from '@/lib/types';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -47,7 +47,7 @@ const Sep = () => <View style={styles.sep} />;
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
-  const { subs, profile, settings, setSettings, catalog, refreshCatalog, replaceAll, resetAll, addSub } = useStore();
+  const { subs, profile, settings, setSettings, catalog, refreshCatalog, replaceAll, resetAll, addSub, decisions, musicKeeper } = useStore();
   const { isPremium, openPaywall, devPremium, setDevPremium, expiresAt } = usePremium();
   const fx = useFx();
   const [busy, setBusy] = useState(false);
@@ -61,8 +61,32 @@ export default function SettingsScreen() {
       return;
     }
     setSettings({ ...settings, notify: on });
-    if (on) fx.toast('前日にお知らせします', { icon: 'notifications' });
+    if (on) fx.toast('引き落としの前にお知らせします', { icon: 'notifications' });
   };
+
+  // バックアップを書き出す（書き出した日を覚えて、30 日のお知らせに使う）
+  const doExport = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await exportBackup({ subs, profile, decisions, musicKeeper });
+      setSettings({ ...settings, lastBackupAt: new Date().toISOString(), backupNudgeUntil: undefined });
+    } catch {
+      Alert.alert('書き出せませんでした', 'もう一度お試しください。');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // 30 日以上書き出していない（一度も書き出していなければ、最初の登録から 30 日）。閉じたら 30 日出さない
+  const DAY = 86400000;
+  const firstAt = subs.reduce<number | null>((m, x) => {
+    const t = Date.parse(x.createdAt);
+    return Number.isFinite(t) && (m == null || t < m) ? t : m;
+  }, null);
+  const since = settings.lastBackupAt ? Date.parse(settings.lastBackupAt) : firstAt;
+  const needBackup =
+    subs.length > 0 && since != null && Date.now() - since > 30 * DAY && (!settings.backupNudgeUntil || Date.now() > Date.parse(settings.backupNudgeUntil));
 
   const doImport = async () => {
     try {
@@ -74,7 +98,7 @@ export default function SettingsScreen() {
           text: '読み込む',
           style: 'destructive',
           onPress: () => {
-            replaceAll(data.subs, { ...data.profile, answered: true });
+            replaceAll(data.subs, { ...data.profile, answered: true }, { decisions: data.decisions, musicKeeper: data.musicKeeper });
             fx.done('読み込みました', `${data.subs.length}件`);
           },
         },
@@ -86,16 +110,25 @@ export default function SettingsScreen() {
   };
 
   const addSamples = () => {
-    const mk = (serviceId: string, planId: string, day: number, extra: Partial<Sub> = {}): Sub => {
-      const s: Sub = { id: newId(), serviceId, planId, via: 'web', cycle: 'month', billingDay: day, knownAmount: 0, createdAt: new Date().toISOString(), ...extra };
+    const t = new Date();
+    const at = (addDays: number) => ymdOf(new Date(t.getFullYear(), t.getMonth(), t.getDate() + addDays));
+    const mk = (serviceId: string, planId: string, date: string | undefined, extra: Partial<Sub> = {}): Sub => {
+      const s: Sub = { id: newId(), serviceId, planId, via: 'web', cycle: 'month', date, knownAmount: 0, createdAt: new Date().toISOString(), ...extra };
       return { ...s, knownAmount: chargeOf(catalog, s) };
     };
-    [mk('spotify', 'individual', 3), mk('youtube', 'individual', 12, { via: 'app' }), mk('netflix', 'standard', 25), mk('amazon-prime', 'individual', 18), mk('chatgpt', 'plus', 8), mk('line-music', 'individual', 28, { via: 'app' })].forEach(addSub);
+    [
+      mk('spotify', 'individual', at(5)),
+      mk('youtube', 'individual', at(12), { via: 'app' }),
+      mk('netflix', 'standard', at(20)),
+      mk('amazon-prime', 'individual', at(40), { cycle: 'year' }),
+      mk('chatgpt', 'plus', undefined),
+      mk('u-next', 'monthly', at(6), { trial: true, via: 'app' }),
+    ].forEach(addSub);
     fx.toast('サンプルを入れました');
   };
 
   return (
-    <ScrollView contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 10, paddingBottom: insets.bottom + 120 }]} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 10, paddingBottom: insets.bottom + TAB_SPACE }]} showsVerticalScrollIndicator={false}>
       <Text style={styles.h1}>設定</Text>
 
       <Animated.View entering={FadeInDown.duration(T.in)}>
@@ -113,12 +146,35 @@ export default function SettingsScreen() {
         </Pressy>
       </Animated.View>
 
+      {needBackup ? (
+        <Animated.View entering={FadeInDown.duration(T.in)} style={styles.nudge}>
+          <Ionicons name="save-outline" size={18} color={C.goldDeep} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.nudgeTitle}>しばらくバックアップしていません</Text>
+            <Text style={styles.nudgeText}>登録はこのスマホの中だけにあります。機種変更に備えて、書き出しておくと安心です。</Text>
+            <View style={styles.nudgeBtns}>
+              <Pressy style={styles.nudgeBtn} hapticKind="light" onPress={doExport}>
+                <Text style={styles.nudgeBtnText}>書き出す</Text>
+              </Pressy>
+              <Pressy
+                hapticKind="light"
+                onPress={() => setSettings({ ...settings, backupNudgeUntil: new Date(Date.now() + 30 * 86400000).toISOString() })}
+                accessibilityLabel="閉じる（30日間出さない）"
+              >
+                <Text style={styles.nudgeClose}>閉じる</Text>
+              </Pressy>
+            </View>
+          </View>
+        </Animated.View>
+      ) : null}
+
       <SectionTitle delay={40}>お知らせ</SectionTitle>
       <Card padded={false} delay={60}>
-        <Row icon="notifications" label="引き落としの前日" right={<Toggle value={settings.notify} onChange={toggleNotify} />} />
+        <Row icon="notifications" label="引き落としのお知らせ" right={<Toggle value={settings.notify} onChange={toggleNotify} />} />
+        <Text style={styles.ruleText}>{REMINDER_RULE_TEXT}</Text>
         {settings.notify ? (
           <Animated.View entering={FadeInDown.duration(200)} style={styles.hours}>
-            <Text style={styles.hoursLabel}>前日の</Text>
+            <Text style={styles.hoursLabel}>時刻</Text>
             {[8, 12, 20, 22].map((h) => (
               <Chip key={h} label={`${h}時`} on={settings.notifyHour === h} onPress={() => setSettings({ ...settings, notifyHour: h })} />
             ))}
@@ -144,26 +200,17 @@ export default function SettingsScreen() {
         <Row
           icon="share-outline"
           label="バックアップを書き出す"
-          onPress={async () => {
-            if (busy) return;
-            setBusy(true);
-            try {
-              await exportBackup(subs, profile);
-            } catch (e) {
-              Alert.alert('書き出せませんでした', (e as Error).message);
-            } finally {
-              setBusy(false);
-            }
-          }}
+          value={settings.lastBackupAt ? `前回 ${mdOf(settings.lastBackupAt.slice(0, 10))}` : undefined}
+          onPress={doExport}
         />
         <Sep />
         <Row icon="download-outline" label="バックアップを読み込む" onPress={doImport} />
-        <Text style={styles.foot}>登録はこのスマホの中だけにあります。機種変更の前に書き出して、「ファイル」アプリなどに保存してください。</Text>
+        <Text style={styles.foot}>登録した内容はこのスマホの中だけに保存され、外には送りません（購入の確認は Apple と RevenueCat、料金表の読み込みは GitHub とだけ通信します）。機種変更の前に書き出して、「ファイル」アプリなどに保存してください。</Text>
       </Card>
 
       <SectionTitle delay={160}>料金表</SectionTitle>
       <Card padded={false} delay={180}>
-        <Row icon="document-text" label="確認日" value={mdOf(catalog.updatedAt)} />
+        <Row icon="document-text" label="確認日" value={catalogCheckedLabel(catalog)} />
         {PRICES_URL ? (
           <>
             <Sep />
@@ -246,6 +293,14 @@ const styles = StyleSheet.create({
   hours: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingBottom: 12, flexWrap: 'wrap' },
   hoursLabel: { fontSize: 13, color: C.sub, fontWeight: '700', marginRight: 2 },
   foot: { fontSize: 12, color: C.sub, lineHeight: 18, paddingHorizontal: 14, paddingBottom: 14, paddingTop: 4 },
+  ruleText: { fontSize: 12, color: C.sub, lineHeight: 18, paddingHorizontal: 14, paddingBottom: 10, marginTop: -4 },
+  nudge: { flexDirection: 'row', gap: 10, backgroundColor: C.goldSoft, borderRadius: R.lg, padding: 14, marginTop: 12 },
+  nudgeTitle: { fontSize: 14, fontWeight: '800', color: C.ink },
+  nudgeText: { fontSize: 12, color: C.sub, marginTop: 2, lineHeight: 18 },
+  nudgeBtns: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 8 },
+  nudgeBtn: { backgroundColor: '#fff', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999 },
+  nudgeBtnText: { fontSize: 13, fontWeight: '800', color: C.goldDeep },
+  nudgeClose: { fontSize: 13, fontWeight: '700', color: C.sub },
   dev: { borderRadius: R.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#8F7FE0', backgroundColor: C.card },
   app: { textAlign: 'center', color: C.faint, fontWeight: '900', letterSpacing: 2, marginTop: 28 },
 });

@@ -128,7 +128,7 @@ export default function Onboarding() {
               {[
                 { icon: 'hand-left' as const, title: 'タップで選ぶだけ', sub: 'メールやカードの明細は読みません' },
                 { icon: 'calendar' as const, title: '引き落とし日がひと目で', sub: 'いつ・いくらかをカレンダーで' },
-                { icon: 'lock-closed' as const, title: 'データはスマホの中だけ', sub: 'ログインもいりません' },
+                { icon: 'lock-closed' as const, title: 'データはスマホの中だけ', sub: '登録内容は外に送りません・ログイン不要' },
               ].map((f, i) => (
                 <Animated.View key={f.title} entering={FadeInDown.delay(1080 + i * 70).duration(T.in)} style={styles.feature}>
                   <View style={styles.featureIcon}>

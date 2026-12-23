@@ -2,10 +2,11 @@
 // データは本物の形（assets/prices.json と、アプリが保存するのと同じ Sub）で作る。
 import * as fs from 'fs';
 import * as path from 'path';
-import { chargesIn, dayIn, monthTotal, nextCharge, upcoming } from '../src/lib/billing';
-import { annualOf, chargeOf } from '../src/lib/pricing';
+import { chargesIn, dayIn, hasDate, inTrial, migrateSub, monthTotal, next12Total, nextCharge, planReminders, undatedCount, upcoming } from '../src/lib/billing';
+import { parseBackup } from '../src/lib/backupFormat';
+import { annualOf, catalogCheckedLabel, chargeOf, cheapestOf, findService } from '../src/lib/pricing';
 import { review } from '../src/lib/savings';
-import type { Catalog, Profile, Sub } from '../src/lib/types';
+import type { Catalog, Decision, Profile, Sub } from '../src/lib/types';
 
 const cat: Catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/prices.json'), 'utf8'));
 const pages: Catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/prices.json'), 'utf8'));
@@ -30,7 +31,7 @@ function sub(serviceId: string, planId: string, extra: Partial<Sub> = {}): Sub {
     planId,
     via: 'web',
     cycle: 'month',
-    billingDay: 10,
+    date: '2026-12-10',
     knownAmount: 0,
     createdAt: `2026-12-0${(n % 9) + 1}T00:00:00.000Z`,
     ...extra,
@@ -241,21 +242,201 @@ eq('サービス id が重複しない', new Set(cat.services.map((s) => s.id)).
   eq('料金表から消えたサービスでも落ちない', review(cat, [lost], P({}), TODAY).total, 0);
 }
 
-// --- 引き落とし日 ---
+// --- 引き落とし日（次の引き落とし日 date でくり返す）---
 {
-  const m31 = sub('netflix', 'standard', { billingDay: 31 });
+  const m31 = sub('netflix', 'standard', { date: '2027-01-31' });
   eq('31日払いは 2 月なら 28 日', dayIn(m31, 2027, 1), 28);
   eq('31日払いは うるう年 2 月なら 29 日', dayIn(m31, 2028, 1), 29);
-  const y = sub('amazon-prime', 'individual', { cycle: 'year', billingMonth: 4, billingDay: 15 });
+  eq('31日払いは 2 月のあとの 3 月は 31 日に戻る', dayIn(m31, 2027, 2), 31);
+  const y = sub('amazon-prime', 'individual', { cycle: 'year', date: '2027-04-15' });
   eq('年払いは決まった月だけ', [dayIn(y, 2027, 3), dayIn(y, 2027, 4)], [15, null]);
-  eq('次の引き落とし（年払い）', nextCharge(y, new Date(2026, 11, 22)).toDateString(), new Date(2027, 3, 15).toDateString());
-  const today = sub('spotify', 'individual', { billingDay: 22 });
-  eq('今日が引き落とし日なら今日', nextCharge(today, new Date(2026, 11, 22, 18)).toDateString(), new Date(2026, 11, 22).toDateString());
-  eq('過ぎていたら来月', nextCharge(today, new Date(2026, 11, 23)).toDateString(), new Date(2027, 0, 22).toDateString());
+  eq('次の引き落とし（年払い）', nextCharge(y, new Date(2026, 11, 22))!.toDateString(), new Date(2027, 3, 15).toDateString());
+  const today = sub('spotify', 'individual', { date: '2026-12-22' });
+  eq('今日が引き落とし日なら今日', nextCharge(today, new Date(2026, 11, 22, 18))!.toDateString(), new Date(2026, 11, 22).toDateString());
+  eq('過ぎていたら来月', nextCharge(today, new Date(2026, 11, 23))!.toDateString(), new Date(2027, 0, 22).toDateString());
   const map = chargesIn(cat, [m31, today, y], 2027, 3);
   eq('4 月の引き落とし日', [...map.keys()].sort((a, b) => a - b), [15, 22, 30]);
   eq('4 月の合計', monthTotal(cat, [m31, today, y], 2027, 3), 1790 + 1080 + 5900);
   eq('近い順', upcoming(cat, [m31, today, y], new Date(2026, 11, 23), 2).map((c) => c.sub.id), [m31.id, today.id]);
+}
+
+// --- 確認例：年払い ¥12,000 が来月に落ちる ---
+{
+  const yr = sub('custom', '', { customName: '年払いの何か', customAmount: 12000, cycle: 'year', date: '2027-01-15' });
+  const now = new Date(2026, 11, 23);
+  eq('年払い：今月は 0', monthTotal(cat, [yr], 2026, 11), 0);
+  eq('年払い：来月は全額 12,000', monthTotal(cat, [yr], 2027, 0), 12000);
+  eq('年払い：今後 12 か月は 12,000（1 回）', next12Total(cat, [yr], now), 12000);
+  const mo = sub('spotify', 'individual', { date: '2026-12-05' });
+  eq('月払い：今後 12 か月は 12 回', next12Total(cat, [mo], now), 1080 * 12);
+  eq('年払い：7 日前と 3 日前に通知（次の更新ぶん）', planReminders(cat, [yr], now, 20).slice(0, 2).map((r) => r.at.toDateString()), [new Date(2027, 0, 8).toDateString(), new Date(2027, 0, 12).toDateString()]);
+}
+
+// --- 無料体験 ---
+{
+  const tr = sub('u-next', 'monthly', { via: 'app', trial: true, date: '2027-01-05' });
+  const now = new Date(2026, 11, 23);
+  eq('体験中', inTrial(tr, now), true);
+  eq('体験の終わった日からは体験中でない', inTrial(tr, new Date(2027, 0, 5)), false);
+  eq('体験中の今月は引き落としなし', monthTotal(cat, [tr], 2026, 11), 0);
+  eq('体験の終わる日にカレンダーに入る', [...chargesIn(cat, [tr], 2027, 0).keys()], [5]);
+  eq('体験のあとは毎月', dayIn(tr, 2027, 1), 5);
+  eq('体験の前の月には入らない（くり返しを前にのばさない）', dayIn(tr, 2026, 11), null);
+  eq('次の引き落としは体験の終わる日', nextCharge(tr, now)!.toDateString(), new Date(2027, 0, 5).toDateString());
+  const rs = planReminders(cat, [tr], now, 20);
+  eq('体験の終わる 7 日前と 3 日前に通知', rs.filter((r) => r.title.includes('無料体験')).map((r) => r.at.toDateString()), [new Date(2026, 11, 29).toDateString(), new Date(2027, 0, 2).toDateString()]);
+  eq('体験のあとの毎月は前日に通知', rs.some((r) => r.title.startsWith('明日') && r.at.toDateString() === new Date(2027, 1, 4).toDateString()), true);
+  eq('今後 12 か月は体験のあと 12 回のうち窓に入る分', next12Total(cat, [tr], now), 2400 * 12);
+}
+
+// --- 日付未設定 ---
+{
+  const nd = sub('chatgpt', 'plus', { date: undefined });
+  const dated = sub('spotify', 'individual', { date: '2026-12-10' });
+  const now = new Date(2026, 11, 23);
+  eq('日付未設定は hasDate でない', hasDate(nd), false);
+  eq('日付未設定の件数', undatedCount([nd, dated]), 1);
+  eq('日付未設定は月の合計に入らない', monthTotal(cat, [nd, dated], 2026, 11), 1080);
+  eq('日付未設定はカレンダーに入らない', [...chargesIn(cat, [nd], 2026, 11).keys()], []);
+  eq('日付未設定は通知しない', planReminders(cat, [nd], now, 20).length, 0);
+  eq('日付未設定は次の引き落としが無い', nextCharge(nd, now), null);
+  eq('日付未設定でも毎月払いの 12 か月の額は入れる', next12Total(cat, [nd], now), 3652 * 12);
+  const ndTrial = sub('u-next', 'monthly', { date: undefined, trial: true });
+  eq('終わる日が分からない無料体験は 12 か月に入れない', next12Total(cat, [ndTrial], now), 0);
+}
+
+// --- 通知：同じ日の月払いは 1 つにまとめる・過ぎた時刻は入れない ---
+{
+  const a = sub('spotify', 'individual', { date: '2026-12-25' });
+  const b = sub('netflix', 'standard', { date: '2026-12-25' });
+  const rs = planReminders(cat, [a, b], new Date(2026, 11, 23, 12), 20);
+  eq('同じ日の 2 件は 1 つの通知', rs.filter((r) => r.at.toDateString() === new Date(2026, 11, 24).toDateString()).length, 1);
+  eq('まとめた通知の額', rs[0].title, '明日 ¥2,870 の引き落とし');
+  const late = planReminders(cat, [a], new Date(2026, 11, 24, 21), 20);
+  eq('前日の 20 時を過ぎたら、その回は入れない', late[0].at.toDateString(), new Date(2027, 0, 24).toDateString());
+}
+
+// --- 古いデータ（引き落とし日 1〜31）を新しい形に ---
+{
+  const now = new Date(2026, 11, 23);
+  const old = { id: 'o1', serviceId: 'spotify', planId: 'individual', via: 'web', cycle: 'month', billingDay: 10, knownAmount: 1080, createdAt: '2026-11-01T00:00:00Z' } as Sub;
+  const m = migrateSub(old, now);
+  eq('古い月払い 10 日 → 次の 10 日', m.date, '2027-01-10');
+  eq('古い形の項目は消える', 'billingDay' in m, false);
+  eq('変換しても毎月 10 日', dayIn(m, 2027, 2), 10);
+  const old31 = { ...old, id: 'o2', billingDay: 31 } as Sub;
+  const m31 = migrateSub(old31, now);
+  eq('古い 31 日払い：12/31 がまだ来ていない', m31.date, '2026-12-31');
+  eq('古い 31 日払い：2 月は月末', dayIn(m31, 2027, 1), 28);
+  const oldY = { ...old, id: 'o3', cycle: 'year', billingDay: 15, billingMonth: 4 } as Sub;
+  eq('古い年払い 4 月 15 日 → 次の 4 月 15 日', migrateSub(oldY, now).date, '2027-04-15');
+  const oldToday = { ...old, id: 'o4', billingDay: 23 } as Sub;
+  eq('古い 23 日払い：今日がその日なら今日', migrateSub(oldToday, now).date, '2026-12-23');
+  eq('新しい形はそのまま', migrateSub(m, now), m);
+  // 変換の前とあとで、12 月〜翌年 11 月の引き落としが同じか
+  const legacyDay = (y: number, m0: number) => Math.min(10, new Date(y, m0 + 1, 0).getDate());
+  let same = true;
+  for (let i = 0; i < 12; i++) {
+    const yy = 2026 + Math.floor((11 + i) / 12);
+    const mm = (11 + i) % 12;
+    if (dayIn(m, yy, mm) !== legacyDay(yy, mm)) same = false;
+  }
+  eq('変換の前とあとで 1 年分の引き落とし日が同じ', same, true);
+}
+
+// --- 古いバックアップ（version 1）と新しいバックアップ（version 2）---
+{
+  const now = new Date(2026, 11, 23);
+  const v1 = JSON.stringify({
+    app: 'ukasu',
+    version: 1,
+    exportedAt: '2026-12-20T00:00:00Z',
+    subs: [
+      { id: 'b1', serviceId: 'spotify', planId: 'individual', via: 'web', cycle: 'month', billingDay: 3, knownAmount: 1080, createdAt: '2026-12-01T00:00:00Z' },
+      { id: 'b2', serviceId: 'amazon-prime', planId: 'individual', via: 'web', cycle: 'year', billingDay: 18, billingMonth: 6, knownAmount: 5900, createdAt: '2026-12-01T00:00:00Z' },
+      { id: 'b3', serviceId: 'custom', planId: '', via: 'web', cycle: 'month', billingDay: 31, customName: 'ジム', customAmount: 7700, knownAmount: 7700, createdAt: '2026-12-01T00:00:00Z' },
+      { id: 'bad', serviceId: 'x', planId: 'y', via: 'web', cycle: 'month', billingDay: 40, knownAmount: 1, createdAt: '' },
+    ],
+    profile: { answered: true, student: 'univ', family: false, prime: true },
+  });
+  const r1 = parseBackup(v1);
+  eq('古いバックアップ：形の正しい 3 件だけ読む', r1.subs.length, 3);
+  const before = r1.subs.reduce((n, x) => n + annualOf(cat, x), 0);
+  const migrated = r1.subs.map((x) => migrateSub(x, now));
+  eq('古いバックアップ：変換したあと全部に日付がある', migrated.every(hasDate), true);
+  eq('古いバックアップ：変換の前とあとで年額の合計が同じ', migrated.reduce((n, x) => n + annualOf(cat, x), 0), before);
+  eq('古いバックアップ：年額の合計', before, 1080 * 12 + 5900 + 7700 * 12);
+  eq('古いバックアップ：年払いは 6 月', dayIn(migrated[1], 2027, 5), 18);
+  eq('古いバックアップ：答えも読む', r1.profile.prime, true);
+  eq('古いバックアップには見直しの答えが無い', r1.decisions, undefined);
+
+  const v2 = JSON.stringify({
+    app: 'ukasu',
+    version: 2,
+    exportedAt: '2026-12-23T00:00:00Z',
+    subs: [...migrated, { id: 'nd', serviceId: 'chatgpt', planId: 'plus', via: 'web', cycle: 'month', knownAmount: 3652, createdAt: '2026-12-23T00:00:00Z' }],
+    profile: r1.profile,
+    decisions: { 'b1:switch': { status: 'dismissed', subId: 'b1', title: 'x', yearly: 1, at: '2026-12-23T00:00:00Z' } },
+    musicKeeper: 'b1',
+  });
+  const r2 = parseBackup(v2);
+  eq('新しいバックアップ：日付未設定もふくめて 4 件', r2.subs.length, 4);
+  eq('新しいバックアップ：見直しの答え', Object.keys(r2.decisions ?? {}), ['b1:switch']);
+  eq('新しいバックアップ：残す音楽', r2.musicKeeper, 'b1');
+  let threw = false;
+  try {
+    parseBackup('{"app":"other","subs":[]}');
+  } catch {
+    threw = true;
+  }
+  eq('ほかのアプリのファイルは読まない', threw, true);
+}
+
+// --- 実施した・見送る ---
+{
+  const yt = sub('youtube', 'individual', { via: 'app' });
+  const sp = sub('spotify', 'individual');
+  const prof = P({ student: 'univ_young' });
+  const base = review(cat, [yt, sp], prof, TODAY);
+  eq('はじめの合計（Spotify をやめる＋YouTube 学割）', base.total, 12960 + 6000);
+  const at = '2026-12-23T00:00:00Z';
+  const doneSp: Record<string, Decision> = { [`${sp.id}:overlap`]: { status: 'done', subId: sp.id, title: 'Spotifyをやめる', yearly: 12960, at } };
+  const r = review(cat, [yt, sp], prof, TODAY, { decisions: doneSp });
+  eq('実施したサブスクは合計から外す', r.total, 6000);
+  eq('浮かせた額の累計', r.doneTotal, 12960);
+  eq('実施済みの一覧', r.done.map((d) => d.id), [`${sp.id}:overlap`]);
+  eq('実施したサブスクのほかの案も出さない', r.others.some((o) => o.subId === sp.id), false);
+  const dis: Record<string, Decision> = { [`${yt.id}:same`]: { status: 'dismissed', subId: yt.id, title: 'YouTubeを学生プランに', yearly: 6000, at } };
+  const r2 = review(cat, [yt, sp], prof, TODAY, { decisions: dis });
+  eq('見送った案は外す', r2.best.some((b) => b.id === `${yt.id}:same`), false);
+  eq('見送った案の一覧', r2.dismissed.map((d) => d.id), [`${yt.id}:same`]);
+  eq('見送ったぶん合計がへる', r2.total, 12960);
+}
+
+// --- 音楽：どれを残すか ---
+{
+  const yt = sub('youtube', 'individual');
+  const sp = sub('spotify', 'individual');
+  const am = sub('apple-music', 'individual');
+  const r = review(cat, [yt, sp, am], P({}), TODAY);
+  eq('おすすめは YouTube Premium を残す', r.musicChoice?.keeper, yt.id);
+  eq('残すものを選べる候補', r.musicChoice?.candidates, [yt.id, sp.id, am.id]);
+  eq('YouTube を残すと Spotify と Apple Music をやめる', r.best.filter((b) => b.kinds[0] === 'overlap').map((b) => b.subId).sort(), [am.id, sp.id].sort());
+  const r2 = review(cat, [yt, sp, am], P({}), TODAY, { musicKeeper: sp.id });
+  eq('Spotify を残すと選んだ', r2.musicChoice?.keeper, sp.id);
+  eq('Spotify を残すと Apple Music だけやめる（YouTube は動画もあるので残す）', r2.best.filter((b) => b.kinds[0] === 'overlap').map((b) => b.subId), [am.id]);
+  eq('Spotify を残すと Spotify のかぶりは出ない', r2.best.concat(r2.others).some((b) => b.subId === sp.id && b.kinds[0] === 'overlap'), false);
+  const r3 = review(cat, [yt, sp, am], P({}), TODAY, { musicKeeper: 'もう無い id' });
+  eq('残すサブスクを消していたら、おすすめに戻る', r3.musicChoice?.keeper, yt.id);
+  eq('音楽が 1 つなら選ばせない', review(cat, [sp], P({}), TODAY).musicChoice, null);
+}
+
+// --- 確認日・最安プランの表示 ---
+{
+  eq('確認日の表示（サービスで日がちがうので幅で）', catalogCheckedLabel(cat), '12月21日〜22日');
+  eq('Spotify の入口', cheapestOf(findService(cat, 'spotify')!, cat.usdJpy), { amount: 580, label: '学生', perMonthOfYear: false });
+  eq('Netflix の入口', cheapestOf(findService(cat, 'netflix')!, cat.usdJpy).label, '広告つき');
+  eq('U-NEXT の入口は短い名前', cheapestOf(findService(cat, 'u-next')!, cat.usdJpy).label, '月額');
 }
 
 console.log(`\n${pass} ok / ${fail} ng`);

@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import Purchases, { LOG_LEVEL, type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
+import Purchases, { LOG_LEVEL, PURCHASES_ERROR_CODE, type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 import { ENTITLEMENT_ID, REVENUECAT_IOS_KEY } from './config';
 
 export type PaywallReason = 'review' | 'alerts' | 'widget' | 'settings';
@@ -52,10 +52,31 @@ const storeAvailable = Platform.OS === 'ios' && REVENUECAT_IOS_KEY.startsWith('a
 let configured = false;
 function ensureConfigured() {
   if (!storeAvailable || configured) return;
-  // 開発中は、商品が読めないときの理由が開発サーバーの画面に出るようにする
-  if (__DEV__) Purchases.setLogLevel(LOG_LEVEL.DEBUG);
+  // 開発中は、くわしいログを開発サーバーの画面に出す。ただし console.error に流すと、画面に赤いトーストが出る
+  // （購入をキャンセルしただけで「[RevenueCat] Purchase was cancelled」が出ていた）ので、すべて console.log に流す。
+  // 本番ビルドでは RevenueCat のふだんの設定のまま（画面には何も出ない）
+  if (__DEV__) {
+    Purchases.setLogLevel(LOG_LEVEL.DEBUG);
+    Purchases.setLogHandler((level, message) => console.log(`[RevenueCat ${level}] ${message}`));
+  }
   Purchases.configure({ apiKey: REVENUECAT_IOS_KEY });
   configured = true;
+}
+
+/** 購入の画面で「キャンセル」を押した */
+export function isCancelled(e: unknown) {
+  const x = e as { userCancelled?: boolean; code?: string };
+  return !!x?.userCancelled || x?.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR;
+}
+
+/** 購入・復元の失敗を、SDK の英語の文ではなく日本語で */
+export function purchaseErrorText(e: unknown): string {
+  const code = (e as { code?: string })?.code;
+  if (code === PURCHASES_ERROR_CODE.NETWORK_ERROR || code === PURCHASES_ERROR_CODE.OFFLINE_CONNECTION_ERROR) return 'インターネットにつながっていないようです。通信の状態を確かめて、もう一度お試しください。';
+  if (code === PURCHASES_ERROR_CODE.PURCHASE_NOT_ALLOWED_ERROR) return 'この端末では購入が許可されていません。「スクリーンタイム」などの設定を確かめてください。';
+  if (code === PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR) return 'お支払いの承認を待っています。承認されると、プレミアムが使えるようになります。';
+  if (code === PURCHASES_ERROR_CODE.PRODUCT_ALREADY_PURCHASED_ERROR) return 'すでに購入済みです。「購入を復元」をお試しください。';
+  return 'うまくいきませんでした。時間をおいて、もう一度お試しください。';
 }
 
 const DEV_KEY = 'dev-premium';
@@ -128,7 +149,8 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
       setEnt(entOf(customerInfo));
       return 'done' as const;
     } catch (e) {
-      if ((e as { userCancelled?: boolean }).userCancelled) return 'cancelled' as const;
+      // キャンセルは何も出さない（エラーにしない）
+      if (isCancelled(e)) return 'cancelled' as const;
       throw e;
     }
   }, []);

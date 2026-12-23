@@ -12,7 +12,7 @@ import { useFx } from '@/components/Fx';
 import { haptic, Pressy } from '@/components/Pressy';
 import { SavingCard } from '@/components/SavingCard';
 import { Card, Empty, Header, SectionTitle, ServiceIcon } from '@/components/ui';
-import { daysUntil, nextCharge } from '@/lib/billing';
+import { daysUntil, inTrial, nextCharge, parseYmd } from '@/lib/billing';
 import { FREE_VISIBLE_SAVINGS } from '@/lib/config';
 import { WEEK, mdOf, whenText, yen } from '@/lib/format';
 import { usePremium } from '@/lib/premium';
@@ -53,10 +53,16 @@ export default function SubDetail() {
   const charge = chargeOf(catalog, sub);
   const now = new Date();
   const next = nextCharge(sub, now);
-  const left = daysUntil(now, next.getTime());
+  const left = next ? daysUntil(now, next.getTime()) : null;
+  const trialNow = inTrial(sub, now);
+  const p = parseYmd(sub.date);
+  const cycleText = !p ? '日付未設定' : sub.cycle === 'month' ? `毎月 ${p.d}日` : `毎年 ${p.m0 + 1}月${p.d}日`;
   // 無料で見られるのは、見直し全体で 1 件目の案だけ
   const freeIds = new Set(review.best.slice(0, FREE_VISIBLE_SAVINGS).map((s) => s.id));
   const mine = [...review.best, ...review.others].filter((s) => s.subId === sub.id);
+  // 無料のときは、見られない案を 1 つずつ鍵つきで並べず、件数だけまとめる
+  const mineOpen = isPremium ? mine : mine.filter((s) => freeIds.has(s.id));
+  const mineLocked = mine.length - mineOpen.length;
 
   const remove = () => {
     haptic('warning');
@@ -94,26 +100,40 @@ export default function SubDetail() {
             <CountUp value={charge} style={styles.amount} duration={600} />
             <Text style={styles.per}>/{sub.cycle === 'month' ? '月' : '年'}</Text>
           </View>
-          <Text style={styles.year}>年 {yen(annualOf(catalog, sub))}</Text>
+          <Text style={styles.year}>
+            {trialNow ? '体験のあと・' : ''}
+            {sub.cycle === 'month' ? `年 ${yen(annualOf(catalog, sub))}（12か月分）` : `年 ${yen(annualOf(catalog, sub))}`}
+          </Text>
         </Animated.View>
 
         <Card delay={60} style={styles.nextCard}>
           <View style={styles.nextIcon}>
             <Ionicons name="calendar" size={20} color={C.green} />
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.nextLabel}>次の引き落とし</Text>
-            <Text style={styles.nextDate}>
-              {next.getMonth() + 1}月{next.getDate()}日（{WEEK[next.getDay()]}）
-            </Text>
-          </View>
-          <Text style={[styles.when, left <= 1 && { backgroundColor: C.goldSoft, color: C.goldDeep }]}>{whenText(left)}</Text>
+          {next && left != null ? (
+            <>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.nextLabel}>{trialNow ? '無料体験が終わる日（この日から払う）' : '次の引き落とし'}</Text>
+                <Text style={styles.nextDate}>
+                  {next.getMonth() + 1}月{next.getDate()}日（{WEEK[next.getDay()]}）
+                </Text>
+              </View>
+              <Text style={[styles.when, left <= (trialNow || sub.cycle === 'year' ? 7 : 1) && { backgroundColor: C.goldSoft, color: C.goldDeep }]}>{whenText(left)}</Text>
+            </>
+          ) : (
+            <Pressy style={{ flex: 1 }} hapticKind="light" onPress={() => router.push({ pathname: '/add/form', params: { edit: sub.id } })}>
+              <Text style={styles.nextLabel}>{trialNow ? '無料体験が終わる日' : '次の引き落とし'}</Text>
+              <Text style={styles.nextDate}>日付未設定</Text>
+              <Text style={styles.nextHint}>カレンダー・お知らせ・月の合計に入っていません。押して日付を設定</Text>
+            </Pressy>
+          )}
         </Card>
 
         <Card delay={100} style={{ marginTop: 12, paddingVertical: 6 }}>
           <Info label="払い方" value={VIA_LABEL[sub.via]} />
           {sub.actualAmount ? <Info label="金額" value="明細の額（自分で入力）" /> : null}
-          <Info label="周期" value={sub.cycle === 'month' ? `毎月 ${sub.billingDay}日` : `毎年 ${sub.billingMonth}月${sub.billingDay}日`} />
+          {trialNow ? <Info label="無料体験" value={p ? `${p.m0 + 1}月${p.d}日まで` : '終わる日が未設定'} /> : null}
+          <Info label={trialNow ? '体験のあと' : '周期'} value={cycleText} />
           <Info label="カテゴリ" value={CATEGORY_LABEL[categoryOf(catalog, sub)]} />
           <Info label="登録した日" value={mdOf(sub.createdAt.slice(0, 10))} />
         </Card>
@@ -122,9 +142,18 @@ export default function SubDetail() {
           <>
             <SectionTitle delay={140}>このサブスクの見直し</SectionTitle>
             {mine.length ? (
-              mine.map((s, i) => (
-                <SavingCard key={s.id} s={s} index={i} name={name} memo={sub.memo} color={colorOf(catalog, sub)} locked={!isPremium && !freeIds.has(s.id)} onUnlock={() => openPaywall('review')} />
-              ))
+              <>
+                {mineOpen.map((s, i) => (
+                  <SavingCard key={s.id} s={s} index={i} name={name} memo={sub.memo} color={colorOf(catalog, sub)} />
+                ))}
+                {mineLocked > 0 ? (
+                  <Pressy style={styles.lockedRow} hapticKind="medium" onPress={() => openPaywall('review')}>
+                    <Ionicons name="lock-closed" size={15} color={C.goldDeep} />
+                    <Text style={styles.lockedText}>このサブスクの見直し案があと{mineLocked}件（プレミアム）</Text>
+                    <Ionicons name="chevron-forward" size={15} color={C.goldDeep} />
+                  </Pressy>
+                ) : null}
+              </>
             ) : (
               <Card delay={160}>
                 <Text style={styles.none}>今の料金表では、これより安くする方法は見つかりません。</Text>
@@ -166,6 +195,9 @@ const styles = StyleSheet.create({
   nextIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: C.greenPale, alignItems: 'center', justifyContent: 'center' },
   nextLabel: { fontSize: 11, fontWeight: '700', color: C.sub },
   nextDate: { fontSize: 16, fontWeight: '800', color: C.ink },
+  nextHint: { fontSize: 12, color: C.sub, marginTop: 2 },
+  lockedRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.goldSoft, borderRadius: R.md, padding: 14, marginBottom: 12 },
+  lockedText: { flex: 1, fontSize: 13, fontWeight: '800', color: C.goldDeep },
   when: { fontSize: 12, fontWeight: '800', color: C.greenDeep, backgroundColor: C.greenPale, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
   info: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10 },
   infoLabel: { fontSize: 14, color: C.sub, fontWeight: '600' },

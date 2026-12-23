@@ -3,17 +3,22 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import bundled from '../../assets/prices.json';
+import { migrateSub } from './billing';
 import { PRICES_TTL_MS, PRICES_URL } from './config';
 import { ymdOf } from './format';
 import { chargeOf } from './pricing';
 import { review } from './savings';
-import { DEFAULT_PROFILE, type Catalog, type Profile, type Review, type Sub } from './types';
+import { DEFAULT_PROFILE, type Catalog, type Decision, type Profile, type Review, type Sub } from './types';
 
 const K = {
   subs: 'subs:v1',
   profile: 'profile:v1',
   catalog: 'catalog:v1',
   settings: 'settings:v1',
+  /** 見直しの案への答え（実施した・見送る） */
+  decisions: 'decisions:v1',
+  /** 音楽で残すサブスクの id */
+  musicKeeper: 'music-keeper:v1',
 };
 
 export type Settings = {
@@ -21,6 +26,10 @@ export type Settings = {
   notify: boolean;
   /** 知らせる時刻（前日の何時） */
   notifyHour: number;
+  /** 最後にバックアップを書き出した日時（ISO） */
+  lastBackupAt?: string;
+  /** バックアップのお知らせを閉じたとき、次に出してよい日時（ISO） */
+  backupNudgeUntil?: string;
 };
 const DEFAULT_SETTINGS: Settings = { notify: false, notifyHour: 20 };
 
@@ -58,8 +67,15 @@ type Ctx = {
   /** 値上げのお知らせを見た：登録したときの値段をいまの値段にそろえる */
   ackPriceChanges: () => void;
   refreshCatalog: (force?: boolean) => Promise<void>;
+  /** 見直しの案への答え */
+  decisions: Record<string, Decision>;
+  /** 案を「実施した」「見送る」にする。null で取り消し（もとに戻す） */
+  decide: (savingId: string, d: Decision | null) => void;
+  /** 音楽で残すサブスク（選んでいなければ null＝おすすめ） */
+  musicKeeper: string | null;
+  setMusicKeeper: (subId: string | null) => void;
   /** バックアップから全部入れかえる */
-  replaceAll: (subs: Sub[], profile: Profile) => void;
+  replaceAll: (subs: Sub[], profile: Profile, extra?: { decisions?: Record<string, Decision>; musicKeeper?: string | null }) => void;
   /** 開発用：全部消す */
   resetAll: () => Promise<void>;
 };
@@ -78,13 +94,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfileState] = useState<Profile>(DEFAULT_PROFILE);
   const [catalog, setCatalog] = useState<Catalog>(bundled as Catalog);
   const [settings, setSettingsState] = useState<Settings>(DEFAULT_SETTINGS);
+  const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  const [musicKeeper, setMusicKeeperState] = useState<string | null>(null);
   const fetching = useRef(false);
 
   useEffect(() => {
     (async () => {
       try {
         const kv = Object.fromEntries(await AsyncStorage.multiGet(Object.values(K)));
-        if (kv[K.subs]) setSubs(JSON.parse(kv[K.subs]!));
+        if (kv[K.subs]) {
+          // 古い形（引き落とし日 1〜31）は、ここで新しい形（次の引き落とし日）に変えて保存し直す
+          const raw: Sub[] = JSON.parse(kv[K.subs]!);
+          const now = new Date();
+          const migrated = raw.map((x) => migrateSub(x, now));
+          setSubs(migrated);
+          if (JSON.stringify(migrated) !== JSON.stringify(raw)) AsyncStorage.setItem(K.subs, JSON.stringify(migrated)).catch(() => {});
+        }
+        if (kv[K.decisions]) setDecisions(JSON.parse(kv[K.decisions]!));
+        if (kv[K.musicKeeper]) setMusicKeeperState(JSON.parse(kv[K.musicKeeper]!));
         if (kv[K.profile]) setProfileState({ ...DEFAULT_PROFILE, ...JSON.parse(kv[K.profile]!) });
         if (kv[K.settings]) setSettingsState({ ...DEFAULT_SETTINGS, ...JSON.parse(kv[K.settings]!) });
         if (kv[K.catalog]) {
@@ -149,7 +176,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [loaded, refreshCatalog]);
 
   const today = ymdOf(new Date());
-  const rv = useMemo(() => review(catalog, subs, profile, today), [catalog, subs, profile, today]);
+  const rv = useMemo(
+    () => review(catalog, subs, profile, today, { decisions, musicKeeper: musicKeeper ?? undefined }),
+    [catalog, subs, profile, today, decisions, musicKeeper],
+  );
   const priceChanges = useMemo(
     () =>
       subs
@@ -182,14 +212,40 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     },
     ackPriceChanges: () => commitSubs((prev) => prev.map((s) => (s.serviceId === 'custom' ? s : { ...s, knownAmount: chargeOf(catalog, s) }))),
     refreshCatalog,
-    replaceAll: (nextSubs, nextProfile) => {
-      commitSubs(() => nextSubs);
+    decisions,
+    decide: (savingId, d) => {
+      setDecisions((prev) => {
+        const next = { ...prev };
+        if (d) next[savingId] = d;
+        else delete next[savingId];
+        save(K.decisions, next);
+        return next;
+      });
+    },
+    musicKeeper,
+    setMusicKeeper: (subId) => {
+      setMusicKeeperState(subId);
+      save(K.musicKeeper, subId);
+    },
+    replaceAll: (nextSubs, nextProfile, extra) => {
+      const now = new Date();
+      commitSubs(() => nextSubs.map((x) => migrateSub(x, now)));
       setProfileState(nextProfile);
       save(K.profile, nextProfile);
+      if (extra?.decisions) {
+        setDecisions(extra.decisions);
+        save(K.decisions, extra.decisions);
+      }
+      if (extra && 'musicKeeper' in extra) {
+        setMusicKeeperState(extra.musicKeeper ?? null);
+        save(K.musicKeeper, extra.musicKeeper ?? null);
+      }
     },
     resetAll: async () => {
-      await AsyncStorage.multiRemove([K.subs, K.profile, K.settings]).catch(() => {});
+      await AsyncStorage.multiRemove([K.subs, K.profile, K.settings, K.decisions, K.musicKeeper]).catch(() => {});
       setSubs([]);
+      setDecisions({});
+      setMusicKeeperState(null);
       setProfileState(DEFAULT_PROFILE);
       setSettingsState(DEFAULT_SETTINGS);
     },

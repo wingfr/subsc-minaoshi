@@ -44,7 +44,7 @@ function Arc({ seg, start, total, r, stroke, p, size }: { seg: Seg; start: numbe
 }
 
 /** 円グラフ（ドーナツ）。12 時の位置から右回りに、1 色ずつ順番に伸びていく */
-export function Donut({ data, size = 150, stroke = 16, track = C.bgDeep, children }: { data: Seg[]; size?: number; stroke?: number; track?: string; children?: React.ReactNode }) {
+export function Donut({ data, size = 150, stroke = 16, track = C.bgDeep, label, children }: { data: Seg[]; size?: number; stroke?: number; track?: string; label?: string; children?: React.ReactNode }) {
   const total = data.reduce((n, d) => n + d.value, 0);
   const r = (size - stroke) / 2;
   const p = useSharedValue(0);
@@ -55,7 +55,7 @@ export function Donut({ data, size = 150, stroke = 16, track = C.bgDeep, childre
   }, [sig, p]);
   let acc = 0;
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} accessible={!!label} accessibilityRole="image" accessibilityLabel={label}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
         {total > 0

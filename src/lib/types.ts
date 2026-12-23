@@ -21,6 +21,8 @@ export type PriceEntry = {
 export type Plan = {
   id: string;
   name: string;
+  /** 短い名前（「学生¥580〜」のように値段に添える。無ければ name） */
+  short?: string;
   /** 同じ役割かを見分ける印。学生プランは個人プランと同じ individual。lite は機能が少ないので、乗り換え先にしない */
   tier: string;
   seats?: number;
@@ -78,10 +80,19 @@ export type Sub = {
   serviceId: string;
   planId: string;
   via: Via;
+  /** 払う周期（無料体験中なら、体験が終わったあとの周期） */
   cycle: Cycle;
-  /** 引き落とし日（1〜31。その月に無い日は月末） */
-  billingDay: number;
-  /** 年払いの引き落とし月（1〜12） */
+  /**
+   * 次の引き落とし日（YYYY-MM-DD）。無料体験中なら体験の終了日（＝最初に払う日）。
+   * 毎月ならこの日の「日」、毎年ならこの日の「月と日」でくり返す（その月に無い日は月末）。
+   * 分からないときは入れない（＝日付未設定。カレンダー・通知・月の合計から外す）
+   */
+  date?: string;
+  /** 無料体験中（date が体験の終了日） */
+  trial?: boolean;
+  /** 古い形（2026-12-23 より前）：引き落とし日 1〜31。読みこむときに date へ変える */
+  billingDay?: number;
+  /** 古い形：年払いの引き落とし月 1〜12 */
   billingMonth?: number;
   customName?: string;
   customAmount?: number;
@@ -134,12 +145,30 @@ export type FamilyTip = {
   yearly: number;
 };
 
+/** 見直しの案への答え。id は Saving.id */
+export type Decision = {
+  status: 'done' | 'dismissed';
+  subId: string;
+  title: string;
+  /** そのときの年に浮く額 */
+  yearly: number;
+  at: string;
+};
+
 export type Review = {
-  /** 年に最大いくら浮くか（1 件のサブスクにつき一番大きい案だけを足す） */
+  /** 年に最大いくら浮くか（1 件のサブスクにつき一番大きい案だけを足す。実施した・見送った案は入れない） */
   total: number;
   /** 一番大きい案を、浮く額の大きい順に */
   best: Saving[];
   /** 同じサブスクへのほかの案 */
   others: Saving[];
   family: FamilyTip[];
+  /** 実施した案（保存したときの額で数える） */
+  done: (Decision & { id: string })[];
+  /** これまでに浮かせた額（年あたり） */
+  doneTotal: number;
+  /** 見送った案 */
+  dismissed: (Decision & { id: string })[];
+  /** 音楽が聞けるサブスクが 2 つ以上あるとき、どれを残すか */
+  musicChoice: { candidates: string[]; keeper: string } | null;
 };

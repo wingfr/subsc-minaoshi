@@ -13,7 +13,7 @@ import { Pressy } from '@/components/Pressy';
 import { Header } from '@/components/ui';
 import { PRIVACY_URL, TERMS_URL } from '@/lib/config';
 import { yen } from '@/lib/format';
-import { usePremium, type PaywallReason, type Plans } from '@/lib/premium';
+import { isCancelled, purchaseErrorText, usePremium, type PaywallReason, type Plans } from '@/lib/premium';
 import { useStore } from '@/lib/store';
 import { C, R, T, font, shadow } from '@/lib/theme';
 
@@ -91,7 +91,7 @@ export default function Paywall() {
 
   const buy = async () => {
     if (!pkg) {
-      Alert.alert('今は購入できません', storeAvailable ? 'App Store につながりませんでした。時間をおいてもう一度お試しください。' : '開発中のビルドでは購入できません。設定の「プレミアムのふり」で試せます。');
+      Alert.alert('今は購入できません', storeAvailable || !__DEV__ ? 'App Store につながりませんでした。時間をおいて、もう一度お試しください。' : '開発中のビルドでは購入できません。設定の「プレミアムのふり」で試せます。');
       return;
     }
     setBusy(true);
@@ -102,7 +102,8 @@ export default function Paywall() {
         router.back();
       }
     } catch (e) {
-      Alert.alert('購入できませんでした', (e as Error).message);
+      // キャンセルは何も出さない。それ以外は日本語で
+      if (!isCancelled(e)) Alert.alert('購入できませんでした', purchaseErrorText(e));
     } finally {
       setBusy(false);
     }
@@ -117,7 +118,7 @@ export default function Paywall() {
         router.back();
       } else Alert.alert('復元できる購入がありません', 'この Apple ID で買ったプレミアムが見つかりませんでした。');
     } catch (e) {
-      Alert.alert('復元できませんでした', (e as Error).message);
+      if (!isCancelled(e)) Alert.alert('復元できませんでした', purchaseErrorText(e));
     } finally {
       setBusy(false);
     }

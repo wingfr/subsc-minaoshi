@@ -8,12 +8,16 @@ import { Button } from '@/components/Button';
 import { CountUp } from '@/components/CountUp';
 import { useFx } from '@/components/Fx';
 import { haptic, Pressy } from '@/components/Pressy';
+import { DatePicker } from '@/components/DatePicker';
 import { Chip, Header, Label, Pill, Segmented, ServiceIcon } from '@/components/ui';
-import { mdOf, newId, yen } from '@/lib/format';
-import { CATEGORY_LABEL, CATEGORY_ORDER, VIA_LABEL, chargeOf, cyclesOf, entryFor, findService, isUsd, perYear, viaMatters, yenOf } from '@/lib/pricing';
+import { parseYmd } from '@/lib/billing';
+import { newId, yen } from '@/lib/format';
+import { CATEGORY_LABEL, CATEGORY_ORDER, VIA_LABEL, chargeOf, cyclesOf, entryFor, findService, isUsd, perYear, serviceCheckedLabel, viaMatters, yenOf } from '@/lib/pricing';
 import { useStore } from '@/lib/store';
 import { C, R, T, font, shadow } from '@/lib/theme';
 import type { Category, Cycle, Plan, Sub, Via } from '@/lib/types';
+
+type Mode = Cycle | 'trial';
 
 const REQ_LABEL = { univ: '学生', univ_young: '18〜24歳の学生', prime: 'プライム会員' } as const;
 
@@ -51,22 +55,6 @@ function PlanCard({ plan, on, onPress, usdJpy, index }: { plan: Plan; on: boolea
   );
 }
 
-/** 1〜31 の日をえらぶ */
-function DayGrid({ value, onChange }: { value: number; onChange: (d: number) => void }) {
-  return (
-    <View style={styles.days}>
-      {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => {
-        const on = d === value;
-        return (
-          <Pressy key={d} style={[styles.dayCell, on && styles.dayOn]} scaleTo={0.88} onPress={() => onChange(d)} accessibilityLabel={`${d}日`}>
-            <Text style={[styles.dayText, on && { color: '#fff' }]}>{d}</Text>
-          </Pressy>
-        );
-      })}
-    </View>
-  );
-}
-
 export default function FormScreen() {
   const insets = useSafeAreaInsets();
   const { service: serviceId = 'custom', edit } = useLocalSearchParams<{ service?: string; edit?: string }>();
@@ -85,12 +73,14 @@ export default function FormScreen() {
     return (student ?? ok.find((p) => !p.requires) ?? service.plans[0]).id;
   }, [service, profile.student]);
 
-  const today = new Date();
   const [planId, setPlanId] = useState(editing?.planId ?? defaultPlan);
+  // 周期：毎月・毎年・無料体験中。無料体験中のときの cycle は「体験が終わったあと」の周期
+  const [mode, setMode] = useState<Mode>(editing?.trial ? 'trial' : editing?.cycle ?? 'month');
   const [cycle, setCycle] = useState<Cycle>(editing?.cycle ?? 'month');
   const [via, setVia] = useState<Via>(editing?.via ?? 'app');
-  const [day, setDay] = useState(editing?.billingDay ?? today.getDate());
-  const [month, setMonth] = useState(editing?.billingMonth ?? today.getMonth() + 1);
+  // 日付は選ぶまで空（今日を勝手に入れない）。「わからない」を選んだら日付未設定で登録する
+  const [date, setDate] = useState<string | null>(editing?.date ?? null);
+  const [unknown, setUnknown] = useState(editing ? !editing.date : false);
   const [name, setName] = useState(editing?.customName ?? '');
   const [amount, setAmount] = useState(editing?.customAmount ? String(editing.customAmount) : '');
   const [category, setCategory] = useState<Category>(editing?.customCategory ?? 'other');
@@ -102,8 +92,13 @@ export default function FormScreen() {
   const cycles = plan ? cyclesOf(plan) : (['month', 'year'] as Cycle[]);
   useEffect(() => {
     if (!cycles.includes(cycle)) setCycle(cycles[0]);
+    if ((mode === 'month' || mode === 'year') && !cycles.includes(mode)) setMode(cycles[0]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planId]);
+  const pickMode = (m: Mode) => {
+    setMode(m);
+    if (m !== 'trial') setCycle(m);
+  };
 
   const draft: Sub = {
     id: editing?.id ?? newId(),
@@ -111,8 +106,8 @@ export default function FormScreen() {
     planId: isCustom ? '' : planId,
     via,
     cycle,
-    billingDay: day,
-    billingMonth: cycle === 'year' ? month : undefined,
+    date: unknown ? undefined : date ?? undefined,
+    trial: mode === 'trial' ? true : undefined,
     customName: isCustom ? name.trim() : undefined,
     customAmount: isCustom ? Number(amount.replace(/[^\d]/g, '')) || 0 : undefined,
     customCategory: isCustom ? category : undefined,
@@ -123,7 +118,17 @@ export default function FormScreen() {
   };
   const charge = chargeOf(catalog, draft);
   const note = plan ? entryFor(plan, via, cycle)?.note : undefined;
-  const canSave = isCustom ? draft.customName!.length > 0 && charge > 0 : !!plan;
+  const dateChosen = unknown || !!date;
+  const canSave = (isCustom ? draft.customName!.length > 0 && charge > 0 : !!plan) && dateChosen;
+  const p = parseYmd(draft.date);
+  const when = !p
+    ? '日付未設定'
+    : mode === 'trial'
+      ? `無料体験 〜${p.m0 + 1}/${p.d}・その後`
+      : cycle === 'month'
+        ? `毎月${p.d}日`
+        : `毎年${p.m0 + 1}月${p.d}日`;
+  const dateLabel = mode === 'trial' ? '無料体験が終わる日（この日から払う）' : mode === 'year' ? '次の更新日（引き落とし日）' : '次の引き落とし日';
 
   const save = () => {
     if (!canSave) return;
@@ -134,7 +139,7 @@ export default function FormScreen() {
       router.back();
     } else {
       addSub(s);
-      fx.done('登録しました', `${isCustom ? s.customName : service!.short}・${yen(charge)}/${cycle === 'month' ? '月' : '年'}`);
+      fx.done('登録しました', `${isCustom ? s.customName : service!.short}・${s.trial ? '無料体験中' : `${yen(charge)}/${cycle === 'month' ? '月' : '年'}`}`);
       router.dismissAll();
     }
   };
@@ -154,7 +159,7 @@ export default function FormScreen() {
             <Text style={styles.title}>{service?.name ?? '自分で入力'}</Text>
             {service ? (
               <Text style={styles.checked}>
-                料金表 {mdOf(service.checkedAt)}確認{service.source === 'news' ? '（ニュースの数字）' : ''}
+                料金表 {serviceCheckedLabel(service)}{service.source === 'news' ? '（ニュースの数字）' : ''}
               </Text>
             ) : null}
           </View>
@@ -194,31 +199,27 @@ export default function FormScreen() {
           </>
         )}
 
-        {cycles.length > 1 || isCustom ? (
-          <>
-            <Label style={{ marginTop: 22 }}>払う周期</Label>
-            <Segmented
-              options={cycles.map((c) => ({ key: c, label: c === 'month' ? '月払い' : '年払い' }))}
-              value={cycle}
-              onChange={(c) => setCycle(c)}
-            />
-          </>
+        <Label style={{ marginTop: 22 }}>払う周期</Label>
+        <Segmented
+          options={[...cycles.map((c) => ({ key: c as Mode, label: c === 'month' ? '毎月' : '毎年' })), { key: 'trial' as Mode, label: '無料体験中' }]}
+          value={mode}
+          onChange={pickMode}
+        />
+        {mode === 'trial' && cycles.length > 1 ? (
+          <Animated.View entering={FadeInDown.duration(T.in)}>
+            <Label style={{ marginTop: 16 }}>体験が終わったあとの払い方</Label>
+            <Segmented options={cycles.map((c) => ({ key: c, label: c === 'month' ? '毎月' : '毎年' }))} value={cycle} onChange={setCycle} />
+          </Animated.View>
+        ) : null}
+        {mode === 'trial' ? (
+          <Text style={styles.hint}>
+            体験が終わると {yen(charge)}/{cycle === 'month' ? '月' : '年'} の支払いが始まります（プランと払い方は上で選んだもの）。終わる7日前と3日前にお知らせします。
+          </Text>
         ) : null}
 
         <Label style={{ marginTop: 22 }}>払い方</Label>
         <Segmented options={(['app', 'web', 'carrier'] as Via[]).map((v) => ({ key: v, label: VIA_LABEL[v] }))} value={via} onChange={setVia} />
         {plan && viaMatters(plan) ? <Text style={styles.hint}>このサービスは、払い方で値段が変わります{note ? `（${note}）` : ''}。</Text> : null}
-
-        {cycle === 'year' ? (
-          <Animated.View entering={FadeInDown.duration(T.in)}>
-            <Label style={{ marginTop: 22 }}>引き落としの月</Label>
-            <View style={styles.wrapRow}>
-              {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                <Chip key={m} label={`${m}月`} on={month === m} onPress={() => setMonth(m)} />
-              ))}
-            </View>
-          </Animated.View>
-        ) : null}
 
         <Label style={{ marginTop: 22 }}>メモ（なくてもよい）</Label>
         <TextInput
@@ -230,15 +231,34 @@ export default function FormScreen() {
           maxLength={20}
         />
 
-        <Label style={{ marginTop: 22 }}>引き落とし日</Label>
-        <DayGrid
-          value={day}
-          onChange={(d) => {
-            haptic('select');
-            setDay(d);
-          }}
-        />
-        {day >= 29 ? <Text style={styles.hint}>その日がない月は、月末に引き落とされるとして数えます。</Text> : null}
+        <Label style={{ marginTop: 22 }}>{dateLabel}</Label>
+        <View style={styles.wrapRow}>
+          <Chip
+            label="わからない（あとで設定）"
+            icon="help-circle"
+            on={unknown}
+            onPress={() => {
+              haptic('select');
+              setUnknown((u) => !u);
+            }}
+          />
+        </View>
+        {!unknown ? (
+          <Animated.View entering={FadeInDown.duration(T.in)} style={{ marginTop: 10 }}>
+            <DatePicker
+              value={date}
+              minDate={mode === 'trial' ? new Date() : undefined}
+              onChange={(d) => {
+                haptic('select');
+                setDate(d);
+              }}
+            />
+            {!date ? <Text style={styles.hint}>日付を選ぶか、「わからない」を押してください。</Text> : null}
+            {p && p.d >= 29 && mode !== 'trial' ? <Text style={styles.hint}>その日がない月は、月末に引き落とされるとして数えます。</Text> : null}
+          </Animated.View>
+        ) : (
+          <Text style={styles.hint}>日付未設定で登録します。カレンダー・お知らせ・月の合計には入りません。あとから「変更」で設定できます。</Text>
+        )}
 
         {!isCustom ? (
           actualOpen ? (
@@ -264,12 +284,15 @@ export default function FormScreen() {
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 12 }]}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.sumLabel}>{cycle === 'month' ? '毎月' : `毎年${month}月`}・{day}日</Text>
+          <Text style={styles.sumLabel}>{when}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
             <CountUp value={charge} from={charge} duration={300} style={styles.sum} />
             <Text style={styles.sumPer}>/{cycle === 'month' ? '月' : '年'}</Text>
           </View>
-          <Text style={styles.sumYear}>年 {yen(charge * perYear(cycle))}</Text>
+          <Text style={styles.sumYear}>
+            {mode === 'trial' ? '体験のあと・' : ''}
+            {cycle === 'month' ? `年 ${yen(charge * perYear(cycle))}（12か月分）` : `年 ${yen(charge)}`}
+          </Text>
         </View>
         <Button title={editing ? '変更する' : '登録する'} icon="checkmark" onPress={save} disabled={!canSave} hapticKind="medium" style={{ minWidth: 150 }} />
       </View>
@@ -293,10 +316,6 @@ const styles = StyleSheet.create({
   hint: { fontSize: 12, color: C.sub, marginTop: 8, lineHeight: 18, paddingHorizontal: 4 },
   input: { backgroundColor: C.card, borderRadius: R.md, paddingHorizontal: 14, height: 50, fontSize: 16, color: C.ink, borderWidth: 1, borderColor: C.line },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  days: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  dayCell: { width: '12.4%', aspectRatio: 1, borderRadius: 12, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line },
-  dayOn: { backgroundColor: C.green, borderColor: C.green },
-  dayText: { fontSize: 14, fontWeight: '800', color: C.ink },
   actualLink: { alignSelf: 'flex-start', marginTop: 18, paddingVertical: 8, paddingHorizontal: 4 },
   actualLinkText: { fontSize: 13, fontWeight: '800', color: C.green, textDecorationLine: 'underline' },
   bottom: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingTop: 12, backgroundColor: C.card, borderTopLeftRadius: R.lg, borderTopRightRadius: R.lg, ...shadow, shadowOffset: { width: 0, height: -4 } },

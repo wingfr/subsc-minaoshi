@@ -4,8 +4,18 @@
 // - 1 件のサブスクごとに、取れる案（学割・払い方・年払い・プライム会員価格・乗り換え・かぶり・期間限定）を全部出す
 // - 合計は「1 件につき一番大きい案だけ」を足す。同じサブスクに 2 つの案を足して、多く見せない
 // - 家族プランは、家族も同じサービスを払っているかが分からないので、合計に入れず別に出す
+// - 「実施した」案があるサブスクは、もう状況が変わったので、そのサブスクの案はすべて合計から外す（浮かせた額は別に数える）
+// - 「見送る」案は、その案だけ外す（同じサブスクのほかの案は残る）
+// - 音楽が聞けるサブスクが 2 つ以上なら、利用者が「残す」と選んだ 1 つ以外をやめる前提で数える
 import { annualOf, chargeOf, eligible, findPlan, perYear, yenOf } from './pricing';
-import type { Catalog, FamilyTip, PriceEntry, Profile, Review, Saving, SavingKind, Sub } from './types';
+import type { Catalog, Decision, FamilyTip, PriceEntry, Profile, Review, Saving, SavingKind, Sub } from './types';
+
+export type ReviewOpts = {
+  /** 見直しの案への答え（id は Saving.id） */
+  decisions?: Record<string, Decision>;
+  /** 音楽で残すサブスクの id（選んでいなければ、おすすめ） */
+  musicKeeper?: string;
+};
 
 const yen = (n: number) => `¥${Math.round(n).toLocaleString('ja-JP')}`;
 
@@ -31,21 +41,25 @@ const KIND_WORD: Partial<Record<SavingKind | 'member', string>> = {
   annual: '年払い',
 };
 
-export function review(cat: Catalog, subs: Sub[], profile: Profile, today: string): Review {
+export function review(cat: Catalog, subs: Sub[], profile: Profile, today: string, opts: ReviewOpts = {}): Review {
   const all: Saving[] = [];
   const family: FamilyTip[] = [];
 
-  // かぶり：ほかのサブスクのプランに含まれているか（YouTube Premium の音楽、Apple One の Apple TV・iCloud+ など）
+  // かぶり（音楽以外）：ほかのサブスクのプランに含まれているか（Apple One の Apple TV・iCloud+ など）
   const coveredBy = (s: Sub) =>
     subs.find((o) => {
       if (o.id === s.id) return false;
       const inc = findPlan(cat, o).plan?.includes ?? [];
-      const g = groupOf(cat, s);
-      return inc.includes(s.serviceId) || inc.includes(`${s.serviceId}/${s.planId}`) || (!!g && inc.includes(g));
+      return inc.includes(s.serviceId) || inc.includes(`${s.serviceId}/${s.planId}`);
     });
+  // 音楽：音楽のサブスク（Spotify など）と、音楽も聞けるサブスク（YouTube Premium・Apple One）
   const musicSubs = subs.filter((s) => s.serviceId !== 'custom' && groupOf(cat, s) === 'music');
-  // 音楽が 2 つ以上なら、一番安いものを残す（同じ値段なら先に登録したもの）
-  const keepMusic = [...musicSubs].sort((a, b) => annualOf(cat, a) - annualOf(cat, b) || a.createdAt.localeCompare(b.createdAt))[0];
+  const musicCovers = subs.filter((s) => findPlan(cat, s).plan?.includes?.includes('music'));
+  const musicCandidates = [...musicCovers, ...musicSubs];
+  // おすすめ：音楽も聞けるサブスクがあればそれを残す。なければ一番安い音楽のサブスク（同じ値段なら先に登録したもの）
+  const cheapestMusic = [...musicSubs].sort((a, b) => annualOf(cat, a) - annualOf(cat, b) || a.createdAt.localeCompare(b.createdAt))[0];
+  const recommended = musicCovers[0] ?? cheapestMusic;
+  const keeper = musicCandidates.find((s) => s.id === opts.musicKeeper) ?? recommended;
 
   for (const sub of subs) {
     if (sub.serviceId === 'custom') continue;
@@ -106,8 +120,8 @@ export function review(cat: Catalog, subs: Sub[], profile: Profile, today: strin
 
     const group = groupOf(cat, sub);
 
-    // 2) かぶり：ほかのサブスクに含まれている／音楽を 2 つ払っている
-    const cover = coveredBy(sub);
+    // 2) かぶり：ほかのサブスクに含まれている／音楽を 2 つ以上払っている
+    const cover = group === 'music' ? undefined : coveredBy(sub);
     if (cover) {
       const inc = findPlan(cat, cover).service;
       all.push({
@@ -116,26 +130,27 @@ export function review(cat: Catalog, subs: Sub[], profile: Profile, today: strin
         kinds: ['overlap'],
         yearly: cur,
         title: `${service.short}をやめる`,
-        detail: `${inc?.short ?? 'ほかのサブスク'}に${group === 'music' ? '音楽も' : `${service.short}が`}入っています。${service.short}をやめると年${yen(cur)}浮きます。`,
+        detail: `${inc?.short ?? 'ほかのサブスク'}に${service.short}が入っています。${service.short}をやめると年${yen(cur)}浮きます。`,
         before: cur,
         after: 0,
         url: service.url,
       });
-    } else if (group === 'music') {
-      if (keepMusic && keepMusic.id !== sub.id) {
-        const keep = findPlan(cat, keepMusic).service;
-        all.push({
-          id: `${sub.id}:overlap`,
-          subId: sub.id,
-          kinds: ['overlap'],
-          yearly: cur,
-          title: `音楽を${keep?.short ?? '1つ'}にまとめる`,
-          detail: `音楽のサブスクを2つ以上払っています。${service.short}をやめて${keep?.short ?? '1つ'}にまとめると、年${yen(cur)}浮きます。`,
-          before: cur,
-          after: 0,
-          url: service.url,
-        });
-      }
+    } else if (group === 'music' && keeper && keeper.id !== sub.id && musicCandidates.length >= 2) {
+      const keep = findPlan(cat, keeper).service;
+      const keepCovers = musicCovers.some((c) => c.id === keeper.id);
+      all.push({
+        id: `${sub.id}:overlap`,
+        subId: sub.id,
+        kinds: ['overlap'],
+        yearly: cur,
+        title: keepCovers ? `${service.short}をやめる` : `音楽を${keep?.short ?? '1つ'}にまとめる`,
+        detail: keepCovers
+          ? `${keep?.short ?? 'ほかのサブスク'}で音楽も聞けます。${service.short}をやめると年${yen(cur)}浮きます。`
+          : `音楽のサブスクを2つ以上払っています。${service.short}をやめて${keep?.short ?? '1つ'}にまとめると、年${yen(cur)}浮きます。`,
+        before: cur,
+        after: 0,
+        url: service.url,
+      });
     }
 
     // 3) 他社への乗り換え（同じ役割のプランで一番安いもの）
@@ -206,10 +221,23 @@ export function review(cat: Catalog, subs: Sub[], profile: Profile, today: strin
     }
   }
 
+  // 実施した・見送った案
+  const decisions = opts.decisions ?? {};
+  const doneSubs = new Set(Object.values(decisions).filter((d) => d.status === 'done').map((d) => d.subId));
+  const done = Object.entries(decisions)
+    .filter(([, d]) => d.status === 'done')
+    .map(([id, d]) => ({ id, ...d }))
+    .sort((a, b) => b.at.localeCompare(a.at));
+  const dismissed = Object.entries(decisions)
+    .filter(([, d]) => d.status === 'dismissed')
+    .map(([id, d]) => ({ id, ...d }))
+    .sort((a, b) => b.at.localeCompare(a.at));
+
   // 1 件につき一番大きい案
   const bySub = new Map<string, Saving[]>();
   for (const s of all) {
     if (s.yearly <= 0) continue;
+    if (doneSubs.has(s.subId) || decisions[s.id]?.status === 'dismissed') continue;
     bySub.set(s.subId, [...(bySub.get(s.subId) ?? []), s]);
   }
   const best: Saving[] = [];
@@ -222,7 +250,16 @@ export function review(cat: Catalog, subs: Sub[], profile: Profile, today: strin
   best.sort((a, b) => b.yearly - a.yearly || a.id.localeCompare(b.id));
   others.sort((a, b) => b.yearly - a.yearly || a.id.localeCompare(b.id));
   family.sort((a, b) => b.yearly - a.yearly);
-  return { total: best.reduce((n, s) => n + s.yearly, 0), best, others, family };
+  return {
+    total: best.reduce((n, s) => n + s.yearly, 0),
+    best,
+    others,
+    family,
+    done,
+    doneTotal: done.reduce((n, d) => n + d.yearly, 0),
+    dismissed,
+    musicChoice: musicCandidates.length >= 2 && keeper ? { candidates: musicCandidates.map((m) => m.id), keeper: keeper.id } : null,
+  };
 }
 
 export const KIND_LABEL: Record<SavingKind, string> = {

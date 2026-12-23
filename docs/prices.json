@@ -218,7 +218,8 @@
               "cycle": "year",
               "amount": 10800
             }
-          ]
+          ],
+          "short": "プライム会員"
         },
         {
           "id": "student",
@@ -301,7 +302,8 @@
               "cycle": "month",
               "amount": 780
             }
-          ]
+          ],
+          "short": "学生"
         },
         {
           "id": "family",
@@ -369,7 +371,8 @@
               "cycle": "month",
               "amount": 990
             }
-          ]
+          ],
+          "short": "広告つき"
         },
         {
           "id": "standard",
@@ -476,7 +479,8 @@
               "cycle": "month",
               "amount": 2400
             }
-          ]
+          ],
+          "short": "月額"
         }
       ]
     },
@@ -506,7 +510,8 @@
               "cycle": "month",
               "amount": 1450
             }
-          ]
+          ],
+          "short": "見放題"
         }
       ],
       "check": "manual",
@@ -532,7 +537,8 @@
               "cycle": "month",
               "amount": 1200
             }
-          ]
+          ],
+          "short": "月額"
         }
       ]
     },
@@ -586,7 +592,8 @@
               "cycle": "month",
               "amount": 980
             }
-          ]
+          ],
+          "short": "グローバル"
         }
       ]
     },
@@ -610,7 +617,8 @@
               "cycle": "month",
               "amount": 990
             }
-          ]
+          ],
+          "short": "プレミアム"
         }
       ]
     },
@@ -870,7 +878,8 @@
               "cycle": "year",
               "amount": 2950
             }
-          ]
+          ],
+          "short": "学生"
         }
       ],
       "check": "manual",
@@ -901,7 +910,8 @@
               "cycle": "year",
               "amount": 6000
             }
-          ]
+          ],
+          "short": "個人"
         }
       ]
     },
@@ -930,7 +940,8 @@
               "cycle": "year",
               "amount": 3000
             }
-          ]
+          ],
+          "short": "個人"
         },
         {
           "id": "family",
@@ -1072,7 +1083,8 @@
               "cycle": "month",
               "amount": 1350
             }
-          ]
+          ],
+          "short": "個人"
         },
         {
           "id": "family",
@@ -1116,7 +1128,8 @@
               "cycle": "month",
               "amount": 290
             }
-          ]
+          ],
+          "short": "100GB"
         }
       ],
       "check": "manual",
@@ -1189,7 +1202,8 @@
               "cycle": "month",
               "amount": 3280
             }
-          ]
+          ],
+          "short": "Photoshop"
         },
         {
           "id": "pro",
@@ -1201,7 +1215,8 @@
               "cycle": "month",
               "amount": 9080
             }
-          ]
+          ],
+          "short": "Creative Cloud Pro"
         }
       ],
       "check": "manual",
@@ -1227,7 +1242,8 @@
               "cycle": "month",
               "amount": 1180
             }
-          ]
+          ],
+          "short": "プロ"
         }
       ],
       "check": "manual",
@@ -1309,7 +1325,8 @@
               "cycle": "month",
               "amount": 150
             }
-          ]
+          ],
+          "short": "学割"
         },
         {
           "id": "deluxe",
@@ -1339,7 +1356,8 @@
               "cycle": "month",
               "amount": 490
             }
-          ]
+          ],
+          "short": "デラックス学割"
         }
       ]
     }

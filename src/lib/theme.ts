@@ -14,7 +14,8 @@ export const C = {
   card: '#FFFFFF',
   line: '#E2ECE7',
   ink: '#17251F',
-  sub: '#6B7C75',
+  // 小さな灰色の文字でも読めるよう、背景との差を 4.5 以上にする（#F6FAF8 の上で約 5.6）
+  sub: '#56665F',
   faint: '#A9B8B1',
 
   // プレミアム・値上げのお知らせ
@@ -71,3 +72,6 @@ export const font = {
 
 /** 画面に出る動きの長さ。ばねで揺らさず、短くスッと */
 export const T = { in: 240, press: 90, release: 140, slide: 220, stagger: 40 } as const;
+
+/** タブの画面の下の余白（浮いたタブバーに、一覧の最後が隠れないように。下の安全な領域の上に足す） */
+export const TAB_SPACE = 150;

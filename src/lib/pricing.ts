@@ -110,3 +110,44 @@ export const VIA_LABEL: Record<Via, string> = {
   web: 'Web・カード',
   carrier: '携帯会社',
 };
+
+/** YYYY-MM-DD → 12月21日 */
+const mdText = (iso: string) => {
+  const [, m, d] = iso.split('-').map(Number);
+  return `${m}月${d}日`;
+};
+
+/**
+ * 料金表全体の確認日の表示。全画面がここを読む（サービスごとの確認日は service.checkedAt）。
+ * サービスによって確認日がちがうときは「12月21日〜22日」のように幅で出す
+ */
+export function catalogCheckedLabel(cat: Catalog): string {
+  const dates = cat.services.map((s) => s.checkedAt).filter(Boolean).sort();
+  if (dates.length === 0) return mdText(cat.updatedAt);
+  const lo = dates[0];
+  const hi = dates[dates.length - 1];
+  if (lo === hi) return mdText(lo);
+  const [, lm] = lo.split('-').map(Number);
+  const [, hm, hd] = hi.split('-').map(Number);
+  return lm === hm ? `${mdText(lo)}〜${hd}日` : `${mdText(lo)}〜${hm}月${hd}日`;
+}
+
+/** サービスの確認日の表示（「12月21日確認」） */
+export const serviceCheckedLabel = (s: Pick<Service, 'checkedAt'>) => `${mdText(s.checkedAt)}確認`;
+
+/**
+ * いちばん安い入口（「学生 ¥580〜」）。月払いで一番安いプランと、その短い名前。
+ * 月払いが無いサービスだけ、年額を 12 で割る
+ */
+export function cheapestOf(s: Service, usdJpy: number): { amount: number; label: string; perMonthOfYear: boolean } {
+  let best: { amount: number; plan: Plan; perMonthOfYear: boolean } | null = null;
+  const hasMonthly = s.plans.some((p) => p.prices.some((e) => e.cycle === 'month'));
+  for (const p of s.plans)
+    for (const e of p.prices) {
+      if (hasMonthly && e.cycle !== 'month') continue;
+      const a = Math.round((yenOf(e, usdJpy) * perYear(e.cycle)) / 12);
+      if (!best || a < best.amount) best = { amount: a, plan: p, perMonthOfYear: e.cycle === 'year' };
+    }
+  if (!best) return { amount: 0, label: '', perMonthOfYear: false };
+  return { amount: best.amount, label: best.plan.short ?? best.plan.name, perMonthOfYear: best.perMonthOfYear };
+}

@@ -10,11 +10,11 @@ import { CountUp } from '@/components/CountUp';
 import { haptic, Pressy } from '@/components/Pressy';
 import { SubRow } from '@/components/SubRow';
 import { Card, Empty, ServiceIcon } from '@/components/ui';
-import { chargesIn, daysInMonth } from '@/lib/billing';
+import { chargesIn, daysInMonth, undatedCount } from '@/lib/billing';
 import { WEEK, yen } from '@/lib/format';
-import { categoryOf, colorOf, nameOf } from '@/lib/pricing';
+import { categoryOf, colorOf, labelOf, nameOf } from '@/lib/pricing';
 import { useStore } from '@/lib/store';
-import { C, T, font, shadow } from '@/lib/theme';
+import { C, T, TAB_SPACE, font, shadow } from '@/lib/theme';
 
 const GAP = 4;
 
@@ -30,6 +30,9 @@ export default function CalendarScreen() {
   const isThisMonth = ym.y === today.getFullYear() && ym.m0 === today.getMonth();
   const charges = useMemo(() => chargesIn(catalog, subs, ym.y, ym.m0), [catalog, subs, ym]);
   const total = [...charges.values()].flat().reduce((n, c) => n + c.amount, 0);
+  // その月の引き落とし一覧（日付順）
+  const monthList = [...charges.entries()].sort((a, b) => a[0] - b[0]).flatMap(([day, list]) => list.map((c) => ({ ...c, day })));
+  const undated = undatedCount(subs);
   const dim = daysInMonth(ym.y, ym.m0);
   const first = new Date(ym.y, ym.m0, 1).getDay();
   const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: dim }, (_, i) => i + 1)];
@@ -86,7 +89,7 @@ export default function CalendarScreen() {
   const selDate = new Date(ym.y, ym.m0, sel);
 
   return (
-    <ScrollView contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 10, paddingBottom: insets.bottom + 120 }]} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 10, paddingBottom: insets.bottom + TAB_SPACE }]} showsVerticalScrollIndicator={false}>
       <View style={styles.head}>
         <Pressy style={styles.arrow} onPress={() => move(-1)} accessibilityLabel="前の月">
           <Ionicons name="chevron-back" size={22} color={C.ink} />
@@ -199,12 +202,64 @@ export default function CalendarScreen() {
           )}
         </Card>
       </Animated.View>
+
+      {/* その月の引き落とし一覧 */}
+      {subs.length ? (
+        <Animated.View key={`m${ym.y}-${ym.m0}`} entering={FadeInDown.delay(60).duration(T.in)}>
+          <View style={styles.dayHead}>
+            <Text style={styles.dayTitle}>{ym.m0 + 1}月の引き落とし</Text>
+            <Text style={styles.dayTotal}>
+              <Text style={styles.dayTotalLabel}>合計 </Text>
+              {yen(total)}
+            </Text>
+          </View>
+          <Card padded={false}>
+            {monthList.length ? (
+              monthList.map((c, i) => {
+                const d = new Date(ym.y, ym.m0, c.day);
+                return (
+                  <Pressy
+                    key={`${c.sub.id}-${c.day}`}
+                    hapticKind="select"
+                    onPress={() => setSel(c.day)}
+                    accessibilityLabel={`${ym.m0 + 1}月${c.day}日 ${labelOf(catalog, c.sub)} ${yen(c.amount)}`}
+                  >
+                    {i > 0 ? <View style={styles.sep2} /> : null}
+                    <View style={styles.listRow}>
+                      <Text style={[styles.listDay, c.day === sel && { color: C.greenDeep }]}>
+                        {c.day}日<Text style={styles.listWeek}>（{WEEK[d.getDay()]}）</Text>
+                      </Text>
+                      <ServiceIcon name={nameOf(catalog, c.sub)} color={colorOf(catalog, c.sub)} category={categoryOf(catalog, c.sub)} size={24} />
+                      <Text style={styles.listName} numberOfLines={1}>
+                        {labelOf(catalog, c.sub)}
+                        {c.sub.trial ? <Text style={styles.listTag}>  体験終了</Text> : null}
+                      </Text>
+                      <Text style={styles.listAmount}>{yen(c.amount)}</Text>
+                    </View>
+                  </Pressy>
+                );
+              })
+            ) : (
+              <Text style={styles.none}>この月の引き落としはありません</Text>
+            )}
+          </Card>
+          {undated ? <Text style={styles.undatedNote}>日付未設定の{undated}件は、カレンダーと合計に入っていません</Text> : null}
+        </Animated.View>
+      ) : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 16 },
+  sep2: { height: 1, backgroundColor: C.line, marginLeft: 14 },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 14 },
+  listDay: { width: 64, fontSize: 13, fontWeight: '800', color: C.ink },
+  listWeek: { fontSize: 11, fontWeight: '600', color: C.sub },
+  listName: { flex: 1, fontSize: 14, fontWeight: '700', color: C.ink },
+  listTag: { fontSize: 11, fontWeight: '800', color: '#6A4BC4' },
+  listAmount: { fontSize: 14, fontWeight: '800', color: C.ink },
+  undatedNote: { fontSize: 12, color: C.sub, marginTop: 8, paddingHorizontal: 4 },
   head: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   arrow: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', ...shadow, shadowOpacity: 0.06 },
   title: { ...font.h2, color: C.ink },
