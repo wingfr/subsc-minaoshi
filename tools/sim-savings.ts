@@ -125,6 +125,9 @@ eq('サービス id が重複しない', new Set(cat.services.map((s) => s.id)).
   eq('Claude 月額は (20 ドル＋税) × 166 ＝ 明細と同じ', chargeOf(cat, c), 3652);
   const r = review(cat, [c], P({}), TODAY);
   eq('Claude 年払い（$200＋税 ＝ $220 → 36,520 円）', r.best[0]?.yearly, 3652 * 12 - 36520);
+  const ultra = sub('claude', 'ultra');
+  eq('Claude Ultra は (200 ドル＋税) × 166', chargeOf(cat, ultra), 36520);
+  eq('Claude Ultra から Max へ下げる案は出さない（使える量がちがう）', review(cat, [ultra], P({}), TODAY).total, 0);
   eq('AI は乗り換えを出さない', r.best.concat(r.others).some((s) => s.kinds.includes('switch')), false);
 }
 
@@ -435,7 +438,7 @@ eq('サービス id が重複しない', new Set(cat.services.map((s) => s.id)).
 
 // --- 確認日・最安プランの表示 ---
 {
-  eq('確認日の表示（サービスで日がちがうので幅で）', catalogCheckedLabel(cat), '12月21日〜22日');
+  eq('確認日の表示（サービスで日がちがうので幅で）', catalogCheckedLabel(cat), '12月21日〜24日');
   eq('Spotify の入口', cheapestOf(findService(cat, 'spotify')!, cat.usdJpy), { amount: 580, label: '学生', perMonthOfYear: false });
   eq('Netflix の入口', cheapestOf(findService(cat, 'netflix')!, cat.usdJpy).label, '広告つき');
   eq('U-NEXT の入口は短い名前', cheapestOf(findService(cat, 'u-next')!, cat.usdJpy).label, '月額');

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-24",
   "usdJpy": 166,
   "services": [
     {
@@ -743,7 +743,7 @@
       "swapGroup": "ai",
       "color": "#D97757",
       "url": "https://claude.com/pricing",
-      "checkedAt": "2026-12-22",
+      "checkedAt": "2026-12-24",
       "source": "official",
       "plans": [
         {
@@ -769,13 +769,29 @@
         },
         {
           "id": "max",
-          "name": "Max",
+          "name": "Max（Pro の5倍）",
           "tier": "ai-pro",
           "prices": [
             {
               "via": "web",
               "cycle": "month",
               "amount": 100,
+              "currency": "USD",
+              "taxExcluded": true
+            }
+          ],
+          "short": "Max"
+        },
+        {
+          "id": "ultra",
+          "name": "Ultra（Pro の10倍）",
+          "short": "Ultra",
+          "tier": "ai-ultra",
+          "prices": [
+            {
+              "via": "web",
+              "cycle": "month",
+              "amount": 200,
               "currency": "USD",
               "taxExcluded": true
             }
