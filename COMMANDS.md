@@ -361,6 +361,8 @@ npx expo-doctor
 - **アプリ名**: **UKaSU**（読みは うかす。ロゴも文章も「UKaSU」で統一）。変えるときは `app.json` の `name`・`src/lib/config.ts` の `APP_NAME`・`docs/` の 3 つのページ・`store/STORE-COPY.md`
 - **バージョン**: `app.json` の `expo.version`（現在 1.0.0）
 - **バンドルID**: `com.erukusu.subscminaoshi`
+- **App Store Connect のアプリ ID**: 6851133820（eas.json の submit に書いた）
+- **2027年4月から iOS 27 SDK 必須**：それより後のアップデートは、Expo を上げてからビルドする（1.0.0 は iOS 26 SDK。Apple から ITMS-90725 の注意メールが来たが、提出はできる）
 - **Apple チーム**: `87DPLXXMQ4`（Hakobi・ふたりルールと同じ）
 - **EAS プロジェクト ID**: app.json の extra.eas.projectId（アカウントは erukusu。erukusx は別アカウント）
 - **GitHub**: https://github.com/wingfr/subsc-minaoshi（public、ブランチは master）
