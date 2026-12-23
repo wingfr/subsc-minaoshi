@@ -73,11 +73,15 @@ export default function Paywall() {
   const [plans, setPlans] = useState<Plans | null>(null);
   const [pick, setPick] = useState<'annual' | 'monthly'>('annual');
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     loadPlans()
       .then(setPlans)
-      .catch(() => setPlans({ annual: null, monthly: null, annualTrialDays: 0 }));
+      .catch((e) => {
+        setLoadError((e as Error)?.message ?? String(e));
+        setPlans({ annual: null, monthly: null, annualTrialDays: 0 });
+      });
   }, [loadPlans]);
 
   const annual = plans?.annual;
@@ -177,6 +181,18 @@ export default function Paywall() {
                 </>
               )}
             </Animated.View>
+            {__DEV__ && plans !== null && (!annual || !monthly) ? (
+              <View style={styles.diag}>
+                <Text style={styles.diagTitle}>開発用：値段が読めていません（いま出ている値段は仮の文字です）</Text>
+                <Text style={styles.diagText}>
+                  {!storeAvailable
+                    ? 'RevenueCat のキーが読めていません。.env の EXPO_PUBLIC_REVENUECAT_IOS_KEY を確かめて、npx expo start --dev-client --clear で起動し直してください。'
+                    : loadError
+                      ? `RevenueCat からのエラー：${loadError}`
+                      : `Offering は読めましたが、${!annual ? '年額（Annual）' : ''}${!annual && !monthly ? 'と' : ''}${!monthly ? '月額（Monthly）' : ''}のパッケージがありません。RevenueCat の Offering「default」が Current か、パッケージの種類が Monthly・Annual か確かめてください。`}
+                </Text>
+              </View>
+            ) : null}
             <Button
               title={pick === 'annual' && trial ? `${trial}日間無料で試す` : 'プレミアムにする'}
               variant="gold"
@@ -234,6 +250,9 @@ const styles = StyleSheet.create({
   optPrice: { fontSize: 22, fontWeight: '900', color: C.ink },
   optSub: { fontSize: 11, color: C.sub, fontWeight: '600' },
   legal: { fontSize: 11, color: C.sub, lineHeight: 17, marginTop: 14, textAlign: 'center' },
+  diag: { marginTop: 14, padding: 12, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#8F7FE0', backgroundColor: '#F4F1FF' },
+  diagTitle: { fontSize: 12, fontWeight: '800', color: '#5B4BB5' },
+  diagText: { fontSize: 12, color: '#5B4BB5', marginTop: 4, lineHeight: 18 },
   restore: { alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 16, marginTop: 6 },
   restoreText: { fontSize: 14, fontWeight: '800', color: C.sub, textDecorationLine: 'underline' },
   links: { flexDirection: 'row', justifyContent: 'center', gap: 18, marginTop: 8 },

@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import Purchases, { type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
+import Purchases, { LOG_LEVEL, type CustomerInfo, type PurchasesPackage } from 'react-native-purchases';
 import { ENTITLEMENT_ID, REVENUECAT_IOS_KEY } from './config';
 
 export type PaywallReason = 'review' | 'alerts' | 'widget' | 'settings';
@@ -46,6 +46,8 @@ const storeAvailable = Platform.OS === 'ios' && REVENUECAT_IOS_KEY.startsWith('a
 let configured = false;
 function ensureConfigured() {
   if (!storeAvailable || configured) return;
+  // 開発中は、商品が読めないときの理由が開発サーバーの画面に出るようにする
+  if (__DEV__) Purchases.setLogLevel(LOG_LEVEL.DEBUG);
   Purchases.configure({ apiKey: REVENUECAT_IOS_KEY });
   configured = true;
 }
