@@ -141,7 +141,8 @@ export default function FormScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Header title={editing ? '変更' : '登録'} />
+      {/* 新しく登録するときは「サブスクを選ぶ」のシートの中で開く。変更のときは、くわしい画面からふつうに開く */}
+      <Header title={editing ? '変更' : '登録'} sheet={!editing} />
       <ScrollView contentContainerStyle={[styles.wrap, { paddingBottom: 30 }]} keyboardShouldPersistTaps="handled">
         <Animated.View entering={FadeIn.duration(T.in)} style={styles.head}>
           {service ? (

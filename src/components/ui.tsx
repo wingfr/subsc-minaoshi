@@ -27,11 +27,12 @@ export function SectionTitle({ children, right, delay }: { children: React.React
 }
 
 /** 上の見出し。戻るボタンつき（モーダルなら×） */
-export function Header({ title, close, right }: { title?: string; close?: boolean; right?: React.ReactNode }) {
+/** sheet：下からせり出すシートの中の画面か（ふつうは × の画面＝シート） */
+export function Header({ title, close, right, sheet = !!close }: { title?: string; close?: boolean; right?: React.ReactNode; sheet?: boolean }) {
   const insets = useSafeAreaInsets();
   // ×で閉じる画面は下からせり出すシートで開く。シートは時計・電波の表示の下から始まるので、その分の余白は足さない
   return (
-    <View style={[styles.header, { paddingTop: close ? 12 : insets.top + 6 }]}>
+    <View style={[styles.header, { paddingTop: sheet ? 12 : insets.top + 6 }]}>
       <Pressy style={styles.headerBtn} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityLabel={close ? '閉じる' : '戻る'}>
         <Ionicons name={close ? 'close' : 'chevron-back'} size={24} color={C.ink} />
       </Pressy>
