@@ -105,7 +105,7 @@ export default function CalendarScreen() {
             {ym.y !== today.getFullYear() ? `${ym.y}年 ` : ''}
             {ym.m0 + 1}月
           </Animated.Text>
-          <CountUp value={total} style={styles.total} duration={500} />
+          <CountUp value={total} style={styles.total} duration={500} prefix="合計 " />
         </Pressy>
         <Pressy style={styles.arrow} onPress={() => move(1)} accessibilityLabel="次の月">
           <Ionicons name="chevron-forward" size={22} color={C.ink} />
@@ -173,7 +173,12 @@ export default function CalendarScreen() {
           <Text style={styles.dayTitle}>
             {ym.m0 + 1}月{sel}日（{WEEK[selDate.getDay()]}）
           </Text>
-          {selTotal ? <Text style={styles.dayTotal}>{yen(selTotal)}</Text> : null}
+          {selTotal ? (
+            <Text style={styles.dayTotal}>
+              <Text style={styles.dayTotalLabel}>合計 </Text>
+              {yen(selTotal)}
+            </Text>
+          ) : null}
         </View>
         <Card padded={false}>
           {selCharges.length ? (
@@ -218,6 +223,7 @@ const styles = StyleSheet.create({
   dayHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 20, marginBottom: 10, paddingHorizontal: 4 },
   dayTitle: { ...font.h3, color: C.ink },
   dayTotal: { fontSize: 16, fontWeight: '900', color: C.ink },
+  dayTotalLabel: { fontSize: 12, fontWeight: '700', color: C.sub },
   none: { padding: 20, textAlign: 'center', color: C.sub, fontSize: 13 },
   sep: { height: 1, backgroundColor: C.line, marginLeft: 68 },
   addLink: { marginTop: 8, backgroundColor: C.greenPale, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999 },
