@@ -116,20 +116,32 @@ export default function Onboarding() {
             <Animated.Text entering={FadeInDown.delay(900).duration(T.in)} style={styles.appName}>
               {APP_NAME}
             </Animated.Text>
-            <Animated.Text entering={FadeInDown.delay(980).duration(T.in)} style={styles.title}>
-              使っているサブスクを選ぶだけで、{'\n'}年いくら浮くかが分かる
-            </Animated.Text>
-            <View style={{ gap: 10, marginTop: 18 }}>
+            <Animated.View entering={FadeInDown.delay(980).duration(T.in)}>
+              <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                サブスクを選ぶだけで
+              </Text>
+              <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                年いくら<Text style={{ color: C.green }}>浮く</Text>かが分かる
+              </Text>
+            </Animated.View>
+            <View style={{ gap: 14, marginTop: 24 }}>
               {[
-                { icon: 'hand-left' as const, text: '一覧からタップで選ぶだけ。メールや明細は読みません' },
-                { icon: 'calendar' as const, text: 'どの日にいくら引き落とされるか、カレンダーで分かる' },
-                { icon: 'phone-portrait' as const, text: 'データはこのスマホの中だけ。ログインもいりません' },
+                { icon: 'hand-left' as const, title: 'タップで選ぶだけ', sub: 'メールやカードの明細は読みません' },
+                { icon: 'calendar' as const, title: '引き落とし日がひと目で', sub: 'いつ・いくらかをカレンダーで' },
+                { icon: 'lock-closed' as const, title: 'データはスマホの中だけ', sub: 'ログインもいりません' },
               ].map((f, i) => (
-                <Animated.View key={f.text} entering={FadeInDown.delay(1080 + i * 70).duration(T.in)} style={styles.feature}>
+                <Animated.View key={f.title} entering={FadeInDown.delay(1080 + i * 70).duration(T.in)} style={styles.feature}>
                   <View style={styles.featureIcon}>
-                    <Ionicons name={f.icon} size={17} color={C.greenDeep} />
+                    <Ionicons name={f.icon} size={18} color={C.greenDeep} />
                   </View>
-                  <Text style={styles.featureText}>{f.text}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.featureTitle} numberOfLines={1}>
+                      {f.title}
+                    </Text>
+                    <Text style={styles.featureSub} numberOfLines={1}>
+                      {f.sub}
+                    </Text>
+                  </View>
                 </Animated.View>
               ))}
             </View>
@@ -204,11 +216,12 @@ const styles = StyleSheet.create({
   heroSave: { marginTop: -14, backgroundColor: C.green, paddingHorizontal: 22, paddingVertical: 10, borderRadius: 999, alignItems: 'center', ...shadow, shadowOpacity: 0.25 },
   heroSaveLabel: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
   heroSaveNum: { fontSize: 26, fontWeight: '900', color: '#fff' },
-  appName: { marginTop: 22, fontSize: 14, fontWeight: '900', color: C.green, letterSpacing: 2 },
-  title: { ...font.h1, color: C.ink, marginTop: 6, lineHeight: 36 },
+  appName: { marginTop: 26, marginBottom: 6, fontSize: 14, fontWeight: '900', color: C.green, letterSpacing: 2 },
+  title: { ...font.h1, fontSize: 27, color: C.ink, lineHeight: 38 },
   feature: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  featureIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: C.greenPale, alignItems: 'center', justifyContent: 'center' },
-  featureText: { flex: 1, fontSize: 14, color: C.ink, fontWeight: '600', lineHeight: 20 },
+  featureIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: C.greenPale, alignItems: 'center', justifyContent: 'center' },
+  featureTitle: { fontSize: 15, color: C.ink, fontWeight: '800' },
+  featureSub: { fontSize: 13, color: C.sub, fontWeight: '500', marginTop: 1 },
   qTitle: { ...font.h1, color: C.ink, lineHeight: 36 },
   qHint: { ...font.body, color: C.sub, marginTop: 8, lineHeight: 22 },
   bell: { width: 96, height: 96, borderRadius: 48, backgroundColor: C.greenPale, alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
