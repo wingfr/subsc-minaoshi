@@ -67,7 +67,7 @@ function Hero() {
 
 export default function Onboarding() {
   const insets = useSafeAreaInsets();
-  const { setProfile } = useStore();
+  const { setProfile, settings, setSettings } = useStore();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Profile>({ ...DEFAULT_PROFILE });
 
@@ -80,7 +80,14 @@ export default function Onboarding() {
   const finish = (notify: boolean) => {
     haptic('success');
     setProfile({ ...draft, answered: true });
-    if (notify) askPermission().catch(() => {});
+    // 通知の許可が取れたら、アプリの「引き落としの前日」もオンにする（許可だけでは、お知らせは予約されない）
+    if (notify) {
+      askPermission()
+        .then((ok) => {
+          if (ok) setSettings({ ...settings, notify: true });
+        })
+        .catch(() => {});
+    }
   };
 
   const qi = step - 1;
