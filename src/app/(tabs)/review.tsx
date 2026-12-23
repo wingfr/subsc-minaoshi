@@ -123,6 +123,7 @@ export default function ReviewScreen() {
                     color={colorOf(catalog, sub)}
                     locked={!isPremium && i >= FREE_VISIBLE_SAVINGS}
                     onUnlock={() => openPaywall('review')}
+                    onPress={() => router.push({ pathname: '/sub/[id]', params: { id: sub.id } })}
                   />
                 );
               })}
@@ -141,7 +142,7 @@ export default function ReviewScreen() {
                   <Text style={styles.note}>上の案と同じサブスクへの、別のやり方です（合計には入っていません）</Text>
                   {review.others.map((s, i) => {
                     const sub = subOf(s.subId);
-                    return <SavingCard key={s.id} s={s} index={i + review.best.length} name={nameOf(catalog, sub)} memo={sub.memo} color={colorOf(catalog, sub)} compact />;
+                    return <SavingCard key={s.id} s={s} index={i + review.best.length} name={nameOf(catalog, sub)} memo={sub.memo} color={colorOf(catalog, sub)} compact onPress={() => router.push({ pathname: '/sub/[id]', params: { id: sub.id } })} />;
                   })}
                 </>
               ) : null}

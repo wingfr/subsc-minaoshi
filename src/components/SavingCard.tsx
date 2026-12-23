@@ -56,10 +56,13 @@ export function SavingCard({
   onUnlock,
   compact,
   memo,
+  onPress,
 }: {
   s: Saving;
   name: string;
   memo?: string;
+  /** カードを押したとき（鍵のかかったカードでは使わない） */
+  onPress?: () => void;
   color?: string;
   index: number;
   locked?: boolean;
@@ -87,6 +90,7 @@ export function SavingCard({
           <Text style={styles.amountLabel}>年</Text>
           <Text style={styles.amount}>{locked ? '¥—' : `+${yen(s.yearly)}`}</Text>
         </View>
+        {onPress && !locked ? <Ionicons name="chevron-forward" size={16} color={C.faint} style={{ marginLeft: -4 }} /> : null}
       </View>
       {!compact ? (
         <>
@@ -105,7 +109,13 @@ export function SavingCard({
 
   return (
     <Animated.View entering={FadeInDown.delay(delay).duration(T.in)} style={styles.card}>
-      {body}
+      {onPress && !locked ? (
+        <Pressy onPress={onPress} hapticKind="light" accessibilityRole="button" accessibilityLabel={`${name}のくわしい画面を開く`}>
+          {body}
+        </Pressy>
+      ) : (
+        body
+      )}
       {locked ? (
         <Pressy style={StyleSheet.absoluteFill} hapticKind="medium" onPress={onUnlock} accessibilityLabel="プレミアムで見る">
           {Platform.OS === 'ios' ? <BlurView intensity={18} tint="light" style={StyleSheet.absoluteFill} /> : null}
