@@ -367,6 +367,7 @@ npx expo-doctor
 - **料金表の URL（Pages）**: https://wingfr.github.io/subsc-minaoshi/prices.json（.env と EAS の development / preview / production に登録済み）
 - **gh が見つからないとき**: VS Code を開き直す。すぐ使うなら `& "C:\Program Files\GitHub CLI\gh.exe" ...`
 - **RevenueCat**: プロジェクト「UKaSU」（2026-12-23 作成）。Entitlement `ukasu_premium`、Offering `default`（$rc_monthly・$rc_annual）。アプリ内課金キーは SG8K8RWJ94（ふたりルールと同じ）、App Store Connect API キーは BF5DHURG47（Hakobi と同じ）。公開キー appl_ は .env と EAS に登録済み
+- **フォーム（Google フォーム、erukusuapp@gmail.com で作成）**: 「UKaSU 値段のまちがいの報告」（事前入力 {service} {plan} {price}）と「UKaSU ご意見・ご要望」（事前入力 {version}）。URL は .env と EAS の EXPO_PUBLIC_REPORT_FORM_URL・EXPO_PUBLIC_FEEDBACK_FORM_URL。フォームの質問を足しても URL は変わらない。事前入力の欄を変えたら URL を取り直す
 - **App Store Connect の商品**: グループ「UKaSU プレミアム」、`ukasu_premium_monthly` ¥300・`ukasu_premium_yearly` ¥2,400（1年間前払い・7日間無料）、どちらもレベル 1
 - **保存**: スマホの中（AsyncStorage）だけ。ログイン・サーバーなし
 - **料金表**: `assets/prices.json`（同梱）＝ `docs/prices.json`（Pages）。ドルは消費税 10% を足して `usdJpy`（いまは 166）で円にする目安。レートが大きく動いたら `usdJpy` と `updatedAt` を直して push
