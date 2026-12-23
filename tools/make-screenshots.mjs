@@ -142,9 +142,17 @@ async function main() {
     g.drawImage(shot, px, py, pw, ph);
     g.restore();
 
-    const out = path.join(outDir, `ukasu-${String(i + 1).padStart(2, '0')}.png`);
-    fs.writeFileSync(out, c.toBuffer('image/png'));
-    console.log(out, `${W}x${H}`, `元の画像 ${shot.width}x${shot.height}`);
+    // 6.9 インチ（1320×2868）と 6.3 インチ（1206×2622）。縦横の比はほぼ同じなので、同じ絵を縮める
+    for (const [dir, w, h] of [['6.9', W, H], ['6.3', 1206, 2622]]) {
+      fs.mkdirSync(path.join(outDir, dir), { recursive: true });
+      const o = createCanvas(w, h);
+      const og = o.getContext('2d');
+      og.imageSmoothingQuality = 'high';
+      og.drawImage(c, 0, 0, w, h);
+      const out = path.join(outDir, dir, `ukasu-${String(i + 1).padStart(2, '0')}.png`);
+      fs.writeFileSync(out, o.toBuffer('image/png'));
+      console.log(out, `${w}x${h}`);
+    }
   }
 }
 main();
