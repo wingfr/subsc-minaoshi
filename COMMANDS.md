@@ -366,7 +366,8 @@ npx expo-doctor
 - **GitHub**: https://github.com/wingfr/subsc-minaoshi（public、ブランチは master）
 - **料金表の URL（Pages）**: https://wingfr.github.io/subsc-minaoshi/prices.json（.env と EAS の development / preview / production に登録済み）
 - **gh が見つからないとき**: VS Code を開き直す。すぐ使うなら `& "C:\Program Files\GitHub CLI\gh.exe" ...`
-- **RevenueCat**: まだ。Entitlement `ukasu_premium`、Offering `default`
+- **RevenueCat**: プロジェクト「UKaSU」（2026-12-23 作成）。Entitlement `ukasu_premium`、Offering `default`（$rc_monthly・$rc_annual）。アプリ内課金キーは SG8K8RWJ94（ふたりルールと同じ）、App Store Connect API キーは BF5DHURG47（Hakobi と同じ）。公開キー appl_ は .env と EAS に登録済み
+- **App Store Connect の商品**: グループ「UKaSU プレミアム」、`ukasu_premium_monthly` ¥300・`ukasu_premium_yearly` ¥2,400（1年間前払い・7日間無料）、どちらもレベル 1
 - **保存**: スマホの中（AsyncStorage）だけ。ログイン・サーバーなし
 - **料金表**: `assets/prices.json`（同梱）＝ `docs/prices.json`（Pages）。ドルは消費税 10% を足して `usdJpy`（いまは 166）で円にする目安。レートが大きく動いたら `usdJpy` と `updatedAt` を直して push
 - **先に入れてあるネイティブ（まだコードでは使っていない）**: `expo-clipboard` `expo-image` `expo-symbols` `expo-device` `expo-localization` `expo-glass-effect`
