@@ -181,6 +181,12 @@ export default function Paywall() {
                 </>
               )}
             </Animated.View>
+            {__DEV__ && plans?.trialDebug && annual ? (
+              <View style={styles.diag}>
+                <Text style={styles.diagTitle}>開発用：年額の無料体験</Text>
+                <Text style={styles.diagText}>{plans.trialDebug}</Text>
+              </View>
+            ) : null}
             {__DEV__ && plans !== null && (!annual || !monthly) ? (
               <View style={styles.diag}>
                 <Text style={styles.diagTitle}>開発用：値段が読めていません（いま出ている値段は仮の文字です）</Text>

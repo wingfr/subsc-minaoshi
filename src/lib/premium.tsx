@@ -9,7 +9,13 @@ import { ENTITLEMENT_ID, REVENUECAT_IOS_KEY } from './config';
 
 export type PaywallReason = 'review' | 'alerts' | 'widget' | 'settings';
 
-export type Plans = { annual: PurchasesPackage | null; monthly: PurchasesPackage | null; annualTrialDays: number };
+export type Plans = {
+  annual: PurchasesPackage | null;
+  monthly: PurchasesPackage | null;
+  annualTrialDays: number;
+  /** 開発用：お試しオファーの読めた中身と、受けられるかの答え */
+  trialDebug?: string;
+};
 
 function trialDaysOf(pkg: PurchasesPackage | null): number {
   const intro = pkg?.product.introPrice;
@@ -98,16 +104,22 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
     const annual = o.current?.annual ?? null;
     const monthly = o.current?.monthly ?? null;
     let annualTrialDays = trialDaysOf(annual);
+    const intro = annual?.product.introPrice;
+    let trialDebug = `お試し：${intro ? `${intro.priceString}・${intro.periodNumberOfUnits} ${intro.periodUnit}×${intro.cycles}` : 'App Store から読めていない'}`;
     if (annual && annualTrialDays > 0) {
       try {
         const el = await Purchases.checkTrialOrIntroductoryPriceEligibility([annual.product.identifier]);
-        // 2 = INTRO_ELIGIBILITY_STATUS_ELIGIBLE。受けられない人に「無料」と見せない
-        if (el[annual.product.identifier]?.status !== 2) annualTrialDays = 0;
-      } catch {
+        const st = el[annual.product.identifier]?.status;
+        // 0 = わからない、1 = 受けられない、2 = 受けられる、3 = お試しが無い
+        trialDebug += ` ／ 受けられるか：${st === 2 ? '受けられる(2)' : st === 1 ? '受けられない(1)・もう使った' : st === 3 ? 'お試しが無い(3)' : `わからない(${st})`}`;
+        // 受けられない人に「無料」と見せない
+        if (st !== 2) annualTrialDays = 0;
+      } catch (e) {
+        trialDebug += ` ／ 受けられるかを確かめられない：${(e as Error)?.message}`;
         annualTrialDays = 0;
       }
     }
-    return { annual, monthly, annualTrialDays };
+    return { annual, monthly, annualTrialDays, trialDebug };
   }, []);
 
   const purchase = useCallback(async (pkg: PurchasesPackage) => {
