@@ -40,7 +40,7 @@ npx expo start --dev-client --tunnel
 
 **画面を手早く確かめる**（設定のタブのいちばん下、紫の点線の枠「開発用」。`__DEV__` のときだけ出る）
 
-- 「サンプルを入れる」：Spotify・YouTube（App Store 払い）・Netflix・プライム・ChatGPT・LINE MUSIC（App Store 払い）の 6 件が入る。見直しの案がいろいろ出る組み合わせ
+- 「サンプルを入れる」：Spotify・YouTube（App Store 払い）・Netflix・プライム（年払い）・ChatGPT（日付未設定）・U-NEXT（無料体験中）の 6 件が入る。見直しの案・年払い・無料体験・日付未設定がまざる組み合わせ
 - 「プレミアムのふり」：鍵のかかった案・ほかの案・家族の目安が見られる
 - 「全部消して最初から」：登録・答え・設定が消えて、はじめての画面に戻る
 
