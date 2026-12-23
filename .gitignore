@@ -47,3 +47,8 @@ app-example
 # Supabase の道具が置く作業用のファイル（接続先などが入る）
 supabase/.temp/
 changes.md
+
+# ストアの画像（大きいので GitHub に入れない。作り方は store/screenshots/README.md）
+store/screenshots/raw/
+store/screenshots/out/
+store/screenshots/preview/
