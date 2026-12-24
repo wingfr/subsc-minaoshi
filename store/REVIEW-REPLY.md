@@ -5,13 +5,13 @@ Apple から「2.1 Information Needed」が来たときの返信。
 
 ---
 
-## 返信とメモ欄に貼る文（英語・3,888 文字。メモ欄の上限は 4,000）
+## 返信とメモ欄に貼る文（英語・3,966 文字。メモ欄の上限は 4,000）
 
 ```
-Thank you for reviewing UKaSU. A screen recording on a physical iPhone (latest iOS, TestFlight build of the submitted version) is attached.
+Thank you for reviewing UKaSU. Two screen recordings on a physical iPhone (latest iOS, TestFlight build of the submitted version) are attached.
 
 1. SCREEN RECORDING
-The recording starts with launching the app and shows the typical flow: the first-launch questions, adding subscriptions, the savings results (1 free suggestion and the locked ones), the paywall and purchasing Premium in the sandbox (7-day free trial), the unlocked results, the billing calendar, and Settings. The app has no account registration, no login and no user-generated content, so there is no account deletion or content reporting flow. Users can delete any registered subscription, and all data is removed when the app is deleted.
+Part 1 starts with launching the app and shows the first-launch questions, adding subscriptions, the savings results (1 free suggestion and the locked ones) and the paywall. The Apple purchase sheet (sandbox, 7-day free trial) is not recorded because it shows personal Apple Account information. Part 2 shows the unlocked results after the purchase, the billing calendar and Settings. The app has no account registration, no login and no user-generated content, so there is no account deletion or content reporting flow. Users can delete any registered subscription, and all data is removed when the app is deleted.
 
 2. PURPOSE AND TARGET AUDIENCE
 UKaSU helps people in Japan, especially university students and people in their 20s who pay for several subscriptions (music, video, AI and so on), find out how much they could save per year. Many people miss student plans, pay more via in-app billing than on the web, pay for two services that do the same thing, or stay monthly when annual is cheaper. The user simply picks their subscriptions from a list, and the app calculates the savings from a price table. It also shows a billing calendar, monthly totals and local reminders.
@@ -53,6 +53,8 @@ Contact: erukusuapp@gmail.com
 - **はじめての画面から撮る必要がある**ので、TestFlight の UKaSU を一度削除して入れ直す
 - サンドボックスのテスターの購入履歴を消しておく（App Store Connect → ユーザとアクセス → Sandbox → テスター → 購入履歴を消去）。「7日間無料」が出るようにするため
 - iPhone の「設定 → コントロールセンター」に「画面収録」を足しておく。通知が写らないよう、集中モード（おやすみモード）をオンにする
+
+**動画は 2 本に分ける**：Apple の購入の画面（Apple ID のメールや名前が出る・設定アプリに切りかわる）は写さない。動画1は課金画面で「7日間無料で試す」を押す前に止める → 撮らずに購入 → 動画2はプレミアムになった見直しタブから撮る
 
 **撮る順番（2〜3分）**
 1. コントロールセンターから画面収録を始める → ホーム画面から UKaSU を**起動する**（ここから始まっていることが大事）
