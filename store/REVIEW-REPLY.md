@@ -5,16 +5,16 @@ Apple から「2.1 Information Needed」が来たときの返信。
 
 ---
 
-## 返信とメモ欄に貼る文（英語・約 3,500 文字。メモ欄の上限は 4,000）
+## 返信とメモ欄に貼る文（英語・3,888 文字。メモ欄の上限は 4,000）
 
 ```
-Thank you for reviewing UKaSU. Please find the requested information below. A screen recording captured on a physical iPhone (latest iOS, TestFlight build of the submitted version) is attached.
+Thank you for reviewing UKaSU. A screen recording on a physical iPhone (latest iOS, TestFlight build of the submitted version) is attached.
 
 1. SCREEN RECORDING
-The recording starts with launching the app and shows the typical flow: the first-launch questions, adding subscriptions, the savings results (1 free suggestion and the locked ones), the paywall and purchasing Premium in the sandbox (7-day free trial), the unlocked results, the billing calendar, and Settings. The app has no account registration, no login and no user-generated content, so there is no account deletion or content reporting flow. Users can delete any registered subscription in the app, and all data is removed when the app is deleted.
+The recording starts with launching the app and shows the typical flow: the first-launch questions, adding subscriptions, the savings results (1 free suggestion and the locked ones), the paywall and purchasing Premium in the sandbox (7-day free trial), the unlocked results, the billing calendar, and Settings. The app has no account registration, no login and no user-generated content, so there is no account deletion or content reporting flow. Users can delete any registered subscription, and all data is removed when the app is deleted.
 
 2. PURPOSE AND TARGET AUDIENCE
-UKaSU helps people in Japan, especially university students and people in their 20s who pay for several subscriptions (music, video, AI and so on), find out how much they could save per year. Many people miss a student plan they are eligible for, pay more through in-app billing than on the web, pay for two services that do the same thing, or stay on a monthly plan when an annual plan is cheaper. The user simply picks their subscriptions from a list, and the app calculates the savings from a price table. It also shows a billing calendar, monthly totals, and sends a local reminder before each billing date.
+UKaSU helps people in Japan, especially university students and people in their 20s who pay for several subscriptions (music, video, AI and so on), find out how much they could save per year. Many people miss student plans, pay more via in-app billing than on the web, pay for two services that do the same thing, or stay monthly when annual is cheaper. The user simply picks their subscriptions from a list, and the app calculates the savings from a price table. It also shows a billing calendar, monthly totals and local reminders.
 
 3. HOW TO ACCESS THE MAIN FEATURES (no login or sample files needed)
 1) Launch the app, tap 「はじめる」 and answer 3 questions. Choose 「大学生など（18〜24歳）」 first to see several suggestions.
@@ -34,10 +34,10 @@ The app uses no AI services, no authentication service, no analytics and no adve
 The app is distributed in Japan only. The interface is in Japanese and the price table contains Japanese prices (JPY). The app functions the same way for all users.
 
 6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
-The app is not in a regulated industry and does not move or hold money. Third-party service names are used only to identify the subscriptions the user pays for and to compare publicly listed prices, like a price comparison site. No third-party logos or licensed content are used (each service is shown as a colored square with its first letter). The app does not sell, sign up for or cancel any third-party service; it only links to each official website. A disclaimer in the app states that the names are trademarks of their owners and that the app is not affiliated with them.
+The app is not in a regulated industry and does not move or hold money. Third-party service names are used only to identify the subscriptions the user pays for and to compare publicly listed prices, like a price comparison site. No third-party logos or licensed content are used. The app does not sell, sign up for or cancel any third-party service; it only links to each official website. A disclaimer in the app states that the names are trademarks of their owners and that the app is not affiliated with them.
 
 7. IN-APP PURCHASE
-"UKaSU Premium" (auto-renewable subscription): monthly ¥300 or yearly ¥2,400 (7-day free trial for new subscribers on the yearly plan). Premium unlocks all savings suggestions (the free version shows the total and 1 suggestion), choosing which music service to keep, and price-change / limited-offer alerts. The paywall shows the price, period, auto-renewal terms, Terms of Use, Privacy Policy and a Restore Purchases button.
+"UKaSU Premium" (auto-renewable subscription): monthly ¥300 or yearly ¥2,400 (7-day free trial for new subscribers on the yearly plan). Premium unlocks all savings suggestions (the free version shows the total and 1 suggestion), choosing which music service to keep, and price-change / limited-offer alerts. The paywall shows the price, period, auto-renewal terms, Terms, Privacy Policy and Restore Purchases.
 
 Terms of Use: https://wingfr.github.io/subsc-minaoshi/terms.html
 Privacy Policy: https://wingfr.github.io/subsc-minaoshi/privacy.html
